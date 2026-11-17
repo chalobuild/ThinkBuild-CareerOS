@@ -1,0 +1,106 @@
+@import '@fontsource-variable/inter';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 222 24% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 24% 11%;
+    --muted: 215 16% 94%;
+    --muted-foreground: 218 12% 44%;
+    --border: 216 14% 89%;
+    --input: 216 14% 89%;
+    --ring: 224 76% 48%;
+    --accent: 224 76% 48%;
+    --accent-hover: 224 76% 42%;
+    --accent-foreground: 0 0% 100%;
+    --accent-soft: 224 85% 96%;
+    --success: 154 62% 32%;
+    --success-soft: 152 65% 95%;
+    --success-foreground: 154 62% 20%;
+    --warning: 38 92% 36%;
+    --warning-soft: 40 92% 94%;
+    --warning-foreground: 38 92% 24%;
+    --danger: 0 72% 48%;
+    --danger-soft: 0 84% 96%;
+    --danger-foreground: 0 72% 32%;
+  }
+
+  .dark {
+    --background: 224 25% 6%;
+    --foreground: 210 20% 96%;
+    --card: 224 24% 9%;
+    --card-foreground: 210 20% 96%;
+    --muted: 222 18% 14%;
+    --muted-foreground: 218 12% 62%;
+    --border: 222 16% 18%;
+    --input: 222 16% 18%;
+    --ring: 224 80% 60%;
+    --accent: 224 80% 56%;
+    --accent-hover: 224 80% 64%;
+    --accent-foreground: 0 0% 100%;
+    --accent-soft: 224 60% 18%;
+    --success: 152 65% 42%;
+    --success-soft: 152 50% 14%;
+    --success-foreground: 152 65% 85%;
+    --warning: 38 92% 46%;
+    --warning-soft: 38 60% 16%;
+    --warning-foreground: 38 92% 85%;
+    --danger: 0 75% 55%;
+    --danger-soft: 0 60% 16%;
+    --danger-foreground: 0 75% 88%;
+  }
+
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans text-base;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    min-height: 100vh;
+  }
+
+  h1 { @apply text-xl font-semibold tracking-tight text-foreground; }
+  h2 { @apply text-base font-semibold tracking-tight text-foreground; }
+  h3 { @apply text-sm font-semibold text-foreground; }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-1 ring-offset-background;
+  }
+
+  /* Custom scrollbar for data tables and sidebars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

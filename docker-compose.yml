@@ -1,0 +1,38 @@
+# Local development stack. Production uses Neon for Postgres (set DATABASE_URL / DIRECT_URL).
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: careeros, POSTGRES_PASSWORD: careeros, POSTGRES_DB: careeros }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U careeros"], interval: 5s, retries: 10 }
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  ollama:
+    image: ollama/ollama:latest
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+    profiles: ["ai"]   # start with: docker compose --profile ai up -d  then: docker exec -it <ollama> ollama pull llama3.1:8b
+
+  server:
+    build: ./server
+    env_file: ./server/.env
+    environment:
+      DATABASE_URL: postgresql://careeros:careeros@postgres:5432/careeros
+      DIRECT_URL: postgresql://careeros:careeros@postgres:5432/careeros
+      OLLAMA_BASE_URL: http://ollama:11434
+      REDIS_URL: redis://redis:6379
+      CLIENT_URL: http://localhost:8080
+    depends_on: { postgres: { condition: service_healthy } }
+    ports: ["4000:4000"]
+    volumes: [uploads:/app/uploads]
+
+  client:
+    build: ./client
+    depends_on: [server]
+    ports: ["8080:80"]
+
+volumes: { pgdata: {}, ollama: {}, uploads: {} }

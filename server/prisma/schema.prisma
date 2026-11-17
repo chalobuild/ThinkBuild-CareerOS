@@ -1,0 +1,739 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ───────────── Enums ─────────────
+enum Role {
+  STUDENT
+  TPO
+  RECRUITER
+  ALUMNI
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  PENDING
+  SUSPENDED
+}
+
+enum CollegeStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum PlacementStatus {
+  UNPLACED
+  PLACED
+  OPTED_OUT
+}
+
+enum OpportunityType {
+  JOB
+  INTERNSHIP
+}
+
+enum PlacementMode {
+  ON_CAMPUS
+  OFF_CAMPUS
+}
+
+enum WorkMode {
+  ONSITE
+  REMOTE
+  HYBRID
+}
+
+enum OpportunityStatus {
+  DRAFT
+  PENDING_VERIFICATION
+  PUBLISHED
+  CLOSED
+  REJECTED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  UNDER_REVIEW
+  SHORTLISTED
+  INTERVIEW_SCHEDULED
+  OFFERED
+  SELECTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum DriveStatus {
+  SCHEDULED
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+enum MentorshipStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  COMPLETED
+}
+
+enum ReferralStatus {
+  OPEN
+  CLOSED
+}
+
+enum ContentStatus {
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum BlogKind {
+  BLOG
+  STUDY_MATERIAL
+  JOB_SHARE
+  QUESTION
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum BillingInterval {
+  MONTHLY
+  YEARLY
+}
+
+// ───────────── Tenancy & identity ─────────────
+model College {
+  id           String        @id @default(cuid())
+  name         String
+  code         String        @unique // short slug used by students at sign-up
+  city         String?
+  state        String?
+  website      String?
+  logoUrl      String?
+  status       CollegeStatus @default(PENDING)
+  config       Json          @default("{}") // tenant-level settings (e.g. max applications, drive rules)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  departments   Department[]
+  courses       Course[]
+  users         User[]
+  students      Student[]
+  drives        PlacementDrive[]
+  opportunities Opportunity[]
+  targets       OpportunityTarget[]
+  announcements Announcement[]
+  resources     Resource[]
+  subscription  Subscription?
+  applications  Application[]
+  events        Event[]
+
+  @@index([status])
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  collegeId String
+  name      String
+  code      String
+  createdAt DateTime @default(now())
+
+  college  College   @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  courses  Course[]
+  students Student[]
+
+  @@unique([collegeId, code])
+}
+
+model Course {
+  id           String  @id @default(cuid())
+  collegeId    String
+  departmentId String
+  name         String // e.g. B.Tech CSE
+  durationYrs  Int     @default(4)
+
+  college    College    @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  students   Student[]
+
+  @@unique([collegeId, name])
+}
+
+model User {
+  id           String     @id @default(cuid())
+  collegeId    String? // null for SUPER_ADMIN and RECRUITER
+  email        String     @unique
+  passwordHash String
+  name         String
+  role         Role
+  status       UserStatus @default(ACTIVE)
+  avatarUrl    String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  college          College?          @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  student          Student?
+  tpoProfile       TPOProfile?
+  recruiterProfile RecruiterProfile?
+  alumniProfile    AlumniProfile?
+  refreshTokens    RefreshToken[]
+  notifications    Notification[]
+  auditLogs        AuditLog[]
+  blogs            BlogPost[]
+  comments         Comment[]
+  bookmarks        Bookmark[]
+  reports          ContentReport[]
+  rsvps            EventRsvp[]
+
+  @@index([collegeId, role])
+  @@index([role, status])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  userAgent String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Student {
+  id               String             @id @default(cuid())
+  userId           String             @unique
+  collegeId        String
+  departmentId     String?
+  courseId         String?
+  enrollmentNo     String
+  graduationYear   Int
+  cgpa             Decimal?           @db.Decimal(4, 2)
+  backlogs         Int                @default(0)
+  phone            String?
+  bio              String?
+  linkedinUrl      String?
+  githubUrl        String?
+  portfolioUrl     String?
+  verification     VerificationStatus @default(PENDING)
+  placementStatus  PlacementStatus    @default(UNPLACED)
+  placedCompany    String?
+  placedPackageLpa Decimal?           @db.Decimal(6, 2)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college        College         @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  department     Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  course         Course?         @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  skills         StudentSkill[]
+  certifications Certification[]
+  resumes        Resume[]
+  applications   Application[]
+  mentorships    MentorshipRequest[]
+  submissions    Opportunity[]   @relation("StudentSubmissions")
+
+  @@unique([collegeId, enrollmentNo])
+  @@index([collegeId, departmentId])
+  @@index([collegeId, placementStatus])
+  @@index([collegeId, verification])
+}
+
+model TPOProfile {
+  id          String  @id @default(cuid())
+  userId      String  @unique
+  collegeId   String
+  designation String?
+  phone       String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Skill {
+  id       String @id @default(cuid())
+  name     String @unique
+  category String?
+
+  students StudentSkill[]
+}
+
+model StudentSkill {
+  studentId String
+  skillId   String
+  level     Int    @default(3) // 1..5
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, skillId])
+}
+
+model Certification {
+  id         String    @id @default(cuid())
+  studentId  String
+  title      String
+  issuer     String
+  issuedOn   DateTime?
+  credential String?
+  fileUrl    String?
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+}
+
+model Resume {
+  id         String   @id @default(cuid())
+  studentId  String
+  label      String
+  fileKey    String // object key in storage
+  fileName   String
+  mimeType   String
+  sizeBytes  Int
+  textContent String? // extracted text for AI analysis / search
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  student      Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@index([studentId])
+}
+
+// ───────────── Companies & recruiters ─────────────
+model Company {
+  id          String             @id @default(cuid())
+  name        String
+  website     String?
+  industry    String?
+  size        String?
+  description String?
+  logoUrl     String?
+  verification VerificationStatus @default(PENDING)
+  createdAt   DateTime           @default(now())
+
+  recruiters    RecruiterProfile[]
+  opportunities Opportunity[]
+
+  @@index([name])
+}
+
+model RecruiterProfile {
+  id          String  @id @default(cuid())
+  userId      String  @unique
+  companyId   String
+  designation String?
+  phone       String?
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+}
+
+model AlumniProfile {
+  id               String             @id @default(cuid())
+  userId           String             @unique
+  collegeId        String
+  graduationYear   Int
+  department       String?
+  currentCompany   String?
+  designation      String?
+  experienceYears  Int                @default(0)
+  skills           String[]
+  bio              String?
+  linkedinUrl      String?
+  openToMentoring  Boolean            @default(false)
+  verification     VerificationStatus @default(PENDING)
+
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mentorships MentorshipRequest[]
+  referrals Referral[]
+
+  @@index([collegeId, openToMentoring])
+}
+
+// ───────────── Opportunities (jobs + internships) ─────────────
+// One normalized table with `type` (JOB | INTERNSHIP) and `mode` (ON_CAMPUS | OFF_CAMPUS).
+model Opportunity {
+  id             String            @id @default(cuid())
+  type           OpportunityType
+  mode           PlacementMode
+  title          String
+  description    String
+  companyId      String? // recruiter / TPO-linked company
+  companyName    String // display name (also used for student-submitted external jobs)
+  collegeId      String? // owner tenant for ON_CAMPUS and student-submitted; null = public
+  createdById    String
+  submittedById  String? // Student who submitted an off-campus link
+  location       String?
+  workMode       WorkMode          @default(ONSITE)
+  ctcMinLpa      Decimal?          @db.Decimal(6, 2)
+  ctcMaxLpa      Decimal?          @db.Decimal(6, 2)
+  stipendMonthly Int?
+  applyUrl       String? // external application link (off-campus)
+  deadline       DateTime?
+  openings       Int?
+  skillsRequired String[]
+  // eligibility
+  minCgpa              Decimal? @db.Decimal(4, 2)
+  maxBacklogs          Int?
+  eligibleDepartmentIds String[]
+  eligibleGradYears    Int[]
+  status         OpportunityStatus @default(DRAFT)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  company      Company?            @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  college      College?            @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  submittedBy  Student?            @relation("StudentSubmissions", fields: [submittedById], references: [id], onDelete: SetNull)
+  targets      OpportunityTarget[]
+  applications Application[]
+  drive        PlacementDrive?
+  referrals    Referral[]
+
+  @@index([collegeId, mode, status])
+  @@index([status, mode, deadline])
+  @@index([companyId])
+}
+
+// Recruiters targeting multiple colleges. A TPO must approve before students see it.
+model OpportunityTarget {
+  opportunityId String
+  collegeId     String
+  approval      VerificationStatus @default(PENDING)
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  college     College     @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@id([opportunityId, collegeId])
+  @@index([collegeId, approval])
+}
+
+model PlacementDrive {
+  id            String      @id @default(cuid())
+  collegeId     String
+  opportunityId String?     @unique
+  companyName   String
+  title         String
+  venue         String?
+  scheduledAt   DateTime
+  rounds        String[] // e.g. ["Aptitude", "Technical", "HR"]
+  status        DriveStatus @default(SCHEDULED)
+  notes         String?
+  createdAt     DateTime    @default(now())
+
+  college     College      @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  opportunity Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  @@index([collegeId, scheduledAt])
+}
+
+model Application {
+  id            String            @id @default(cuid())
+  opportunityId String
+  studentId     String
+  collegeId     String // denormalised for tenant-scoped queries
+  resumeId      String?
+  coverNote     String?
+  status        ApplicationStatus @default(APPLIED)
+  offerLpa      Decimal?          @db.Decimal(6, 2)
+  statusNote    String?
+  appliedAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  student     Student     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  college     College     @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  resume      Resume?     @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  interviews  Interview[]
+
+  @@unique([opportunityId, studentId])
+  @@index([collegeId, status])
+  @@index([studentId])
+}
+
+model Interview {
+  id            String   @id @default(cuid())
+  applicationId String
+  round         String
+  scheduledAt   DateTime
+  mode          String   @default("ONLINE")
+  link          String?
+  notes         String?
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+// ───────────── Alumni network ─────────────
+model MentorshipRequest {
+  id        String           @id @default(cuid())
+  studentId String
+  alumniId  String
+  topic     String
+  message   String
+  status    MentorshipStatus @default(PENDING)
+  response  String?
+  createdAt DateTime         @default(now())
+
+  student Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  alumni  AlumniProfile @relation(fields: [alumniId], references: [id], onDelete: Cascade)
+
+  @@index([alumniId, status])
+  @@index([studentId])
+}
+
+model Referral {
+  id            String         @id @default(cuid())
+  alumniId      String
+  opportunityId String?
+  company       String
+  role          String
+  details       String
+  applyUrl      String?
+  status        ReferralStatus @default(OPEN)
+  createdAt     DateTime       @default(now())
+
+  alumni      AlumniProfile @relation(fields: [alumniId], references: [id], onDelete: Cascade)
+  opportunity Opportunity?  @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+// ───────────── Content, community, learning ─────────────
+model Announcement {
+  id        String   @id @default(cuid())
+  collegeId String? // null = platform-wide (Super Admin)
+  authorId  String
+  title     String
+  body      String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  college College? @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@index([collegeId, createdAt])
+}
+
+model Resource {
+  id          String   @id @default(cuid())
+  collegeId   String?
+  authorId    String
+  title       String
+  description String?
+  url         String?
+  fileKey     String?
+  category    String // "Aptitude", "DSA", "Interview", ...
+  createdAt   DateTime @default(now())
+
+  college College? @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@index([collegeId, category])
+}
+
+model BlogPost {
+  id        String        @id @default(cuid())
+  collegeId String? // community is college-scoped; null = global
+  authorId  String
+  kind      BlogKind      @default(BLOG)
+  title     String
+  body      String
+  tags      String[]
+  status    ContentStatus @default(PUBLISHED)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  author    User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments  Comment[]
+  bookmarks Bookmark[]
+  reports   ContentReport[]
+
+  @@index([collegeId, status, createdAt])
+}
+
+model Comment {
+  id        String        @id @default(cuid())
+  postId    String
+  authorId  String
+  body      String
+  status    ContentStatus @default(PUBLISHED)
+  createdAt DateTime      @default(now())
+
+  post    BlogPost        @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author  User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  reports ContentReport[]
+
+  @@index([postId, createdAt])
+}
+
+model Bookmark {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+}
+
+model ContentReport {
+  id         String       @id @default(cuid())
+  reporterId String
+  postId     String?
+  commentId  String?
+  reason     String
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+
+  reporter User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  post     BlogPost? @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment  Comment?  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  body      String?
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+// ───────────── Billing ─────────────
+model SubscriptionPlan {
+  id           String          @id @default(cuid())
+  name         String          @unique
+  priceInr     Int
+  interval     BillingInterval @default(YEARLY)
+  maxStudents  Int
+  features     String[]
+  active       Boolean         @default(true)
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id        String             @id @default(cuid())
+  collegeId String             @unique
+  planId    String
+  status    SubscriptionStatus @default(TRIALING)
+  startsAt  DateTime           @default(now())
+  endsAt    DateTime?
+
+  college  College          @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  plan     SubscriptionPlan @relation(fields: [planId], references: [id])
+  payments Payment[]
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  subscriptionId String
+  amountInr      Int
+  status         PaymentStatus @default(PENDING)
+  reference      String?
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  collegeId  String?
+  action     String // e.g. "college.verify", "application.status_change"
+  entity     String
+  entityId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([collegeId, createdAt])
+  @@index([actorId])
+  @@index([entity, entityId])
+}
+
+// ───────────── Events & platform settings ─────────────
+model Event {
+  id          String   @id @default(cuid())
+  collegeId   String
+  authorId    String
+  title       String
+  description String
+  startsAt    DateTime
+  venue       String?
+  link        String?
+  createdAt   DateTime @default(now())
+
+  college College     @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  rsvps   EventRsvp[]
+
+  @@index([collegeId, startsAt])
+}
+
+model EventRsvp {
+  eventId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+}
+
+model SystemSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
