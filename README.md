@@ -3,6 +3,8 @@
 Campus-to-career operating system by ThinkBuild. Multi-tenant SaaS for students, colleges (TPOs), recruiters, alumni and platform admins.
 
 **Stack:** React + TypeScript + Vite + Tailwind + TanStack Query + Zustand · Node + Express + TypeScript + Prisma · PostgreSQL (Neon) · Ollama · S3/R2 · Resend · Redis · Docker
+ 
+**Mobile:** React Native + Expo + Expo Router
 
 ## Quick start (local)
 
@@ -22,6 +24,9 @@ npm run dev                                    # http://localhost:4000
 
 # 3. Client
 cd ../client && cp .env.example .env && npm install && npm run dev   # http://localhost:5173
+
+# 4. Mobile app
+cd ../mobile && cp .env.example .env.local && npm install && npm start
 ```
 
 Demo logins (password `Careeros@123`): `admin@careeros.dev`, `tpo@demo-iet.edu`, `student1@demo-iet.edu`, `recruiter@acme.dev`, `alumni@demo-iet.edu`. College code for sign-up: `demo-iet`.
@@ -44,6 +49,7 @@ Demo logins (password `Careeros@123`): `admin@careeros.dev`, `tpo@demo-iet.edu`,
 ## Layout
 ```
 client/src  components/{ui,layout}  dashboards/{student,tpo,recruiter,alumni,admin}  pages  hooks  lib  store
+mobile/app  Expo Router screens
 server/src  config  middleware  modules/<feature>/*.routes.ts  routes  services/{ai,storage,mail}  utils
 server/prisma  schema.prisma  seed.ts
 docs        ARCHITECTURE.md  API.md

@@ -34,6 +34,7 @@ const schema = z.object({
   S3_BUCKET: z.string().default('careeros-files'),
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
+  S3_FORCE_PATH_STYLE: z.coerce.boolean().default(true),
   REDIS_URL: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default('CareerOS <no-reply@careeros.example>'),
