@@ -23,8 +23,8 @@ export default function DashboardLayout() {
         },
         tabBarLabelStyle: {
           fontFamily: 'Poppins_600SemiBold',
-          fontSize: 10.5,
-          lineHeight: 14,
+          fontSize: 9.5,
+          lineHeight: 13,
         },
         tabBarItemStyle: {
           justifyContent: 'center',
@@ -57,6 +57,15 @@ export default function DashboardLayout() {
           title: 'Applications',
           tabBarIcon: ({ color }) => (
             <MaterialCommunityIcons name="file-document-outline" size={22} color={color as string} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="assessments"
+        options={{
+          title: 'Assessments',
+          tabBarIcon: ({ color }) => (
+            <MaterialCommunityIcons name="code-braces" size={22} color={color as string} />
           ),
         }}
       />

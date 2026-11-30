@@ -45,6 +45,20 @@ export default function RootLayout() {
       <Stack.Screen name="sso" />
       <Stack.Screen name="login" />
       <Stack.Screen name="(dashboard)" />
+      <Stack.Screen name="skills-matrix" />
+      <Stack.Screen name="academics" />
+      <Stack.Screen name="resume-studio" />
+      <Stack.Screen name="resume-templates" />
+      <Stack.Screen name="coding-lab" />
+      <Stack.Screen name="assessment-handoff" />
+      <Stack.Screen name="roadmap" />
+      <Stack.Screen name="roadmap-stage" />
+      <Stack.Screen name="roadmap-goal" />
+      <Stack.Screen name="drive-overview" />
+      <Stack.Screen name="drive-match" />
+      <Stack.Screen name="drive-apply" />
+      <Stack.Screen name="jobs-filters" />
+      <Stack.Screen name="jobs-share" />
       <Stack.Screen name="index" />
     </Stack>
   );

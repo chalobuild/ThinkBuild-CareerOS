@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import {
@@ -10,6 +10,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { cssInterop } from 'nativewind';
+import ApplicationCard from '../../components/ApplicationCard';
+import AppHeader from '../../components/AppHeader';
+import { useApplicationStore } from '../../stores/applicationStore';
 
 cssInterop(LinearGradient, { className: 'style' });
 cssInterop(SafeAreaView, { className: 'style' });
@@ -18,6 +21,25 @@ type FilterType = 'action' | 'stage' | 'company';
 
 export default function ApplicationsScreen() {
   const [activeFilter, setActiveFilter] = useState<FilterType>('action');
+  const applications = useApplicationStore((state) => state.applications);
+  const applicationSections = [
+    {
+      id: 'action' as const,
+      title: 'Needs your action',
+      dotClass: 'bg-amber-500',
+      applications: applications.filter(
+        (application) => application.section === 'action',
+      ),
+    },
+    {
+      id: 'waiting' as const,
+      title: 'Waiting on others',
+      dotClass: 'bg-slate-400',
+      applications: applications.filter(
+        (application) => application.section === 'waiting',
+      ),
+    },
+  ];
 
   const handleAction = (title: string, msg: string) => {
     Alert.alert(title, msg);
@@ -33,43 +55,10 @@ export default function ApplicationsScreen() {
           showsVerticalScrollIndicator={false}
         >
           {/* Header */}
-          <View className="flex-row items-center justify-between mb-4">
-            {/* Logo */}
-            <View className="flex-row items-center">
-              <View className="w-8 h-8 rounded-lg bg-brand items-center justify-center">
-                <MaterialCommunityIcons
-                  name="chart-line-variant"
-                  size={18}
-                  color="#ffffff"
-                />
-              </View>
-              <Text className="ml-2 font-poppins-bold text-xl leading-6 text-slate-900">
-                CareerOS
-              </Text>
-            </View>
-
-            {/* Header Right Actions */}
-            <View className="flex-row items-center">
-              <TouchableOpacity
-                activeOpacity={0.7}
-                className="w-9 h-9 items-center justify-center mr-1"
-                onPress={() => handleAction('Search', 'Search applications...')}
-              >
-                <MaterialCommunityIcons
-                  name="magnify"
-                  size={22}
-                  color="#0f172a"
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                className="w-8 h-8 rounded-full bg-[#6d28d9] items-center justify-center ml-1"
-                onPress={() => handleAction('Profile', 'Logged in as Student')}
-              >
-                <Text className="font-poppins-bold text-sm text-white">S</Text>
-              </TouchableOpacity>
-            </View>
+          <View className="-mx-4 -mt-3 mb-3">
+            <AppHeader
+              onSearchPress={() => handleAction('Search', 'Search applications...')}
+            />
           </View>
 
           {/* Title & Subtitle */}
@@ -77,7 +66,9 @@ export default function ApplicationsScreen() {
             My Applications
           </Text>
           <Text className="font-poppins text-xs leading-5 mb-4">
-            <Text className="font-poppins-bold text-[#b45309]">2 need your action</Text>
+            <Text className="font-poppins-bold text-[#b45309]">
+              {applicationSections[0].applications.length} need your action
+            </Text>
             <Text className="text-slate-500"> · 1 interview tomorrow · 1 waiting</Text>
           </Text>
 
@@ -194,130 +185,40 @@ export default function ApplicationsScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Section: Needs your action */}
-          <View className="flex-row items-center mb-3">
-            <View className="w-2 h-2 rounded-full bg-amber-500 mr-2" />
-            <Text className="font-poppins-bold text-sm text-slate-900">
-              Needs your action{' '}
-              <Text className="font-poppins text-slate-400 font-normal">2</Text>
-            </Text>
-          </View>
-
-          {/* Card 1: Microsoft */}
-          <View className="bg-white rounded-2xl p-4 mb-3.5 border border-slate-100 shadow-sm relative overflow-hidden">
-            {/* Clean left accent line */}
-            <View className="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-500" />
-
-            <View className="flex-row items-start justify-between mb-2 pl-1">
-              <View className="flex-row items-center flex-1 mr-2">
-                <View className="w-11 h-11 rounded-xl bg-purple-100/70 items-center justify-center mr-3">
-                  <Text className="font-poppins-bold text-base text-[#5438d8]">
-                    M
-                  </Text>
-                </View>
-                <View className="flex-1">
+          {applicationSections.map((section) => (
+            <Fragment key={section.id}>
+              {section.applications.length > 0 ? (
+                <View className="flex-row items-center mb-3">
+                  <View
+                    className={`w-2 h-2 rounded-full mr-2 ${section.dotClass}`}
+                  />
                   <Text className="font-poppins-bold text-sm text-slate-900">
-                    Microsoft
-                  </Text>
-                  <Text className="font-poppins text-xs text-slate-500 leading-4">
-                    Cloud Solutions{'\n'}Engineer
-                  </Text>
-                </View>
-              </View>
-
-              <View className="bg-amber-50 border border-amber-200/80 rounded-full px-2.5 py-1 self-start">
-                <Text className="font-poppins-medium text-[11px] text-amber-700">
-                  Assessment pending
-                </Text>
-              </View>
-            </View>
-
-            <Text className="font-poppins text-xs text-slate-500 mt-1 mb-3 pl-1">
-              Complete by <Text className="font-poppins-bold text-slate-700">Oct 16</Text> · 60 min
-            </Text>
-
-            <TouchableOpacity
-              activeOpacity={0.8}
-              className="h-11 rounded-2xl bg-[#6d28d9] items-center justify-center shadow-sm"
-              onPress={() => handleAction('Assessment', 'Starting Microsoft assessment...')}
-            >
-              <Text className="font-poppins-bold text-xs text-white" disabled={true}>
-                
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Card 2: Infosys */}
-          <View className="bg-white rounded-2xl p-4 mb-4 border border-slate-100 shadow-sm relative overflow-hidden">
-            {/* Clean left accent line */}
-            <View className="absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-500" />
-
-            <View className="flex-row items-start justify-between mb-2 pl-1">
-              <View className="flex-row items-center flex-1 mr-2">
-                <View className="w-11 h-11 rounded-xl bg-purple-100/70 items-center justify-center mr-3">
-                  <Text className="font-poppins-bold text-base text-[#5438d8]">
-                    I
+                    {section.title}{' '}
+                    <Text className="font-poppins text-slate-400 font-normal">
+                      {section.applications.length}
+                    </Text>
                   </Text>
                 </View>
-                <View className="flex-1">
-                  <Text className="font-poppins-bold text-sm text-slate-900">
-                    Infosys
-                  </Text>
-                  <Text className="font-poppins text-xs text-slate-500">
-                    Specialist Programme
-                  </Text>
-                </View>
-              </View>
+              ) : null}
 
-              <View className="bg-emerald-50 border border-emerald-200/80 rounded-full px-2.5 py-1 self-start">
-                <Text className="font-poppins-medium text-[11px] text-emerald-700">
-                  Offer received
-                </Text>
-              </View>
-            </View>
+              {section.applications.map((application, index) => {
+                const action = application.action;
 
-            <Text className="font-poppins text-xs text-slate-600 mt-1 mb-3 pl-1">
-              <Text className="font-poppins-bold text-slate-800">₹9.5 LPA</Text> · Upload acceptance proof
-            </Text>
-
-            <TouchableOpacity
-              activeOpacity={0.7}
-              className="h-11 rounded-2xl bg-white border border-purple-300 items-center justify-center shadow-sm"
-              onPress={() => handleAction('Offer', 'Viewing Infosys offer letter...')}
-            >
-              <Text className="font-poppins-bold text-sm text-[#6d28d9]">
-                View offer
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Section: Waiting on others */}
-          <View className="flex-row items-center mb-3">
-            <View className="w-2 h-2 rounded-full bg-slate-400 mr-2" />
-            <Text className="font-poppins-bold text-sm text-slate-900">
-              Waiting on others{' '}
-              <Text className="font-poppins text-slate-400 font-normal">1</Text>
-            </Text>
-          </View>
-
-          {/* Card 3: Atlassian */}
-          <View className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm mb-4">
-            <View className="flex-row items-center">
-              <View className="w-11 h-11 rounded-xl bg-slate-100 items-center justify-center mr-3">
-                <Text className="font-poppins-bold text-base text-slate-800">
-                  A
-                </Text>
-              </View>
-              <View className="flex-1">
-                <Text className="font-poppins-bold text-sm text-slate-900">
-                  Atlassian
-                </Text>
-                <Text className="font-poppins text-xs text-slate-500">
-                  Slot assignment pending
-                </Text>
-              </View>
-            </View>
-          </View>
+                return (
+                  <ApplicationCard
+                    key={application.id}
+                    application={application}
+                    onAction={
+                      action
+                        ? () => handleAction(action.title, action.message)
+                        : undefined
+                    }
+                    isLastInSection={index === section.applications.length - 1}
+                  />
+                );
+              })}
+            </Fragment>
+          ))}
         </ScrollView>
 
         {/* Floating Action Button (FAB): + Off-campus */}
