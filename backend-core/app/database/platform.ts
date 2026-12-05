@@ -101,6 +101,9 @@ export interface IdentitiesTable {
   security_version: GeneratedPgBigInt;
   last_login_at: NullableTimestamp;
   deleted_at: NullableTimestamp;
+  first_name: string;
+  last_name: string;
+  avatar_url: string;
 }
 
 export interface PlatformUsersTable {

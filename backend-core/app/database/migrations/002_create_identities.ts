@@ -20,6 +20,9 @@ export async function up(db: Kysely<PlatformDatabase>): Promise<void> {
     .addColumn("security_version", "bigint", (column) =>
       column.notNull().defaultTo(1),
     )
+    .addColumn("first_name", "text", (column) => column.notNull())
+    .addColumn("last_name", "text", (column) => column.notNull())
+    .addColumn("avatar_url", "text", (column) => column.notNull())
     .addColumn("last_login_at", "timestamptz")
     .addColumn("deleted_at", "timestamptz")
     .execute();

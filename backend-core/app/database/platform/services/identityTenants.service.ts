@@ -6,7 +6,7 @@ import {
 } from "kysely";
 import { z } from "zod";
 
-import type { IdentityTenantsTable, PlatformDatabase } from "../../database";
+import type { IdentityTenantsTable, PlatformDatabase } from "../..";
 
 const identityTenantsFieldSchema = z.object({
   identity_id: z.uuid(),

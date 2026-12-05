@@ -9,7 +9,7 @@ import { z } from "zod";
 import type {
   CollegeDatabasesTable,
   PlatformDatabase,
-} from "../../database";
+} from "../..";
 
 const collegeDatabaseFieldsSchema = z.object({
   college_id: z.uuid(),

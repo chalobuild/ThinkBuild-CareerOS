@@ -6,7 +6,7 @@ import {
 } from "kysely";
 import { z } from "zod";
 
-import type { CollegesTable, PlatformDatabase } from "../../database";
+import type { CollegesTable, PlatformDatabase } from "../..";
 
 const collegeFieldsSchema = z.object({
   college_code: z.string().trim().min(1).max(100),
