@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "dev": "tsx watch app/main.ts",
     "db:migrate:platform": "tsx app/database/migrate.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -33,15 +34,21 @@
     "cors": "^2.8.6",
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
     "helmet": "^8.3.0",
     "ioredis": "^6.1.0",
+    "jose": "^6.3.0",
     "jsonwebtoken": "^9.0.3",
     "kysely": "^0.29.9",
     "mammoth": "^1.13.0",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
+    "passport": "^0.7.0",
+    "passport-github": "^1.1.0",
+    "passport-google-oauth20": "^2.0.0",
     "pg": "^8.23.1",
     "zod": "^4.6.7"
   }

@@ -100,6 +100,10 @@ The migrations create the required `database_clusters` table and
 database-name uniqueness per cluster, and lookup indexes. Apply them with
 `npm run db:migrate:platform`.
 
+Migration `006_support_college_onboarding` adds the `official_domain` column
+required by the onboarding endpoint and creates its `tenant_provisioning_jobs`
+and `platform_outbox` tables.
+
 ## Platform services
 
 `app/modules/platform/platform.services.ts` exports
@@ -115,10 +119,10 @@ revocation/consumption fields only, and `auth_audit_logs` is append/read-only.
 These are internal data-access services; authorize callers before use and
 never expose stored hashes, HMACs, or secret references in API responses.
 
-The current platform migrations cover only the tables documented above
-(`colleges`, `identities`, `identity_tenants`, `database_clusters`, and
-`college_databases`). Add migrations for the other platform tables before using
-their services against a database.
+The current platform migrations cover the core identity, college database, and
+onboarding tables, but not every table in `PlatformDatabase`. Add migrations
+for the remaining platform tables before using their services against a
+database.
 
 ## Google SSO tenant discovery
 

@@ -1,0 +1,2 @@
+curl --location 'http://localhost:3000/tenants/api/colleges/replace-with-college-uuid/databases' \
+--header 'Accept: application/json'

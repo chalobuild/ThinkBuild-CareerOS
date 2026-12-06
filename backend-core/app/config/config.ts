@@ -25,7 +25,7 @@ if(APP_ENV !== "local" && localPgAdminUrl){
 
 if(APP_ENV === 'local'){
     if(!localPgAdminUrl){
-        throw new Error("LOCAL_PG_ADMN_URL is required when APP_ENV=local");
+        throw new Error("LOCAL_PG_ADMIN_URL is required when APP_ENV=local");
     }
     const parsed = new URL(localPgAdminUrl);
     const localHosts = new Set(['localhost', "127.0.0.1", "::1"]);
@@ -41,6 +41,9 @@ export const config = {
   PORT: Number(process.env.PORT || 3000),
   PLATFORM_DATABASE_URL: platformDatabaseUrl,
   LOCAL_PG_ADMIN_URL: localPgAdminUrl,
+  JWT_SECRET: process.env.JWT_SECRET || "change-me-2026",
+  HMAC_SECRET: process.env.IDENTITY_HMAC_SECRET || "change-me-2026",
+  BCRYPT_ROUNDS:12,
   LOCAL_SECRETS_FILE:
     process.env.LOCAL_SECRETS_FILE ||
     resolve(__dirname, "../../.secrets/tenants.local.json"),
@@ -51,4 +54,10 @@ export const config = {
   DB_POOL_MAX: Number(process.env.DB_POOL_MAX || 10),
   DB_IDLE_TIMEOUT: Number(process.env.DB_IDLE_TIMEOUT || 30000),
   DB_CONNECTION_TIMEOUT: Number(process.env.DB_CONNECTION_TIMEOUT || 5000),
+
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "",
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || "",
+  GOOGLE_REDIRECT_URI:
+    process.env.GOOGLE_REDIRECT_URI ||
+    `http://localhost:${Number(process.env.PORT || 3000)}/auth/sso/oidc/callback`,
 };

@@ -1,0 +1,2 @@
+curl --location 'http://localhost:3000/tenants/api/provisioning-jobs/replace-with-provisioning-job-uuid' \
+--header 'Accept: application/json'

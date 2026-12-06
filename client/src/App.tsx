@@ -11,6 +11,7 @@ import StudentHome from '@/dashboards/student/StudentHome';
 import StudentNetwork from '@/dashboards/student/StudentNetwork';
 import StudentOpportunities from '@/dashboards/student/StudentOpportunities';
 import StudentProfile from '@/dashboards/student/StudentProfile';
+import SuperAdminDashboard from '@/dashboards/super-admin/SuperAdminDashboard';
 import { TpoAlumni, TpoCompanies, TpoHome, TpoOffCampus, TpoStudents } from '@/dashboards/tpo/TpoPages';
 import { LoginPage, NotFoundPage, RegisterPage } from '@/pages/AuthPages';
 import { ApplicantsPage, OpportunityFormPage, OpportunityListPage } from '@/pages/OpportunityManagement';
@@ -36,12 +37,17 @@ function Root() {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Root />} />
+      {/* Commented out for testing */}
+      {/* <Route path="/" element={<Root />} /> */}
+      <Route path="/" element={<SuperAdminDashboard />} />
       <Route path="/events" element={<LinkRedirect to="events" />} />
       <Route path="/announcements" element={<LinkRedirect to="announcements" />} />
       <Route path="/applications/:id" element={<LinkRedirect to="applicants" />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route element={<Guard role="SUPER_ADMIN" />}>
+        <Route path="/super-admin" element={<SuperAdminDashboard />} />
+      </Route>
       <Route element={<AppShell />}>
         <Route element={<Guard role="STUDENT" />}>
           <Route path="/student" element={<StudentHome />} />

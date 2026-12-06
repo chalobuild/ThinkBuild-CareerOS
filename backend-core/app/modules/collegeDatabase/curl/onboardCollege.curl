@@ -1,0 +1,11 @@
+curl --location 'http://localhost:3000/tenants/api/colleges' \
+--header 'Content-Type: application/json' \
+--data '{
+  "college_code": "DEMO-COLLEGE",
+  "name": "Demo College",
+  "slug": "demo-college",
+  "official_domain": "demo.example.edu",
+  "metadata": {
+    "source": "local-development"
+  }
+}'
