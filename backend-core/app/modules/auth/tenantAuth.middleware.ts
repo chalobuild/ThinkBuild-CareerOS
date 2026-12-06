@@ -16,7 +16,7 @@ export interface TenantAuthRequest extends Request {
 export async function requireTenantAuth(req: TenantAuthRequest, res: Response, next: NextFunction){
     try{
         const header = req.headers.authorization;
-        const token = header?.startsWith("Beader ") ? header.slice(7).trim() : null;
+        const token = header?.startsWith("Bearer ") ? header.slice(7).trim() : null;
         if(!token){
             return res.status(401).json({
                 success: false,

@@ -6,15 +6,31 @@ import authSsoRouter from "./modules/auth/sso/sso.router";
 import studentProvisioningRouter from "./modules/auth/studentProvisioning.router";
 import superAdminSignInRouter from "./modules/super-admin/sign-in/signIn.router";
 import { platformDb } from "./config/database";
+import authRouter from "./modules/auth/auth.router";
+import superAdminRouter from "./modules/super-admin/superAdmin.router";
+import invitationsRouter from "./modules/auth/invitations/invitations.router";
+import { globalErrorHandler, notFoundHandler } from "./middleware/errorHandler.middleware";
 
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
-
+app.use("/auth", authRouter);
+app.use("/auth/sso", authSsoRouter);
+app.use("/students", studentProvisioningRouter);
+app.use("/tenants", collegeDatabaseRouter);
+app.use("/super-admin", superAdminRouter);
+app.use("/super-admin/sign-in", superAdminSignInRouter);
 app.use("/tenants", collegeDatabaseRouter);
 app.use("/auth/sso", authSsoRouter);
 app.use("/students", studentProvisioningRouter);
 app.use("/super-admin/sign-in", superAdminSignInRouter);
+app.use("/invitations", invitationsRouter);
+
+
+// Error Handler routers
+app.use(notFoundHandler);
+app.use(globalErrorHandler);
+
 
 const server = app.listen(config.PORT, () => {
     console.info(`Backend listening on port ${config.PORT} (APP_ENV=${config.APP_ENV})`);

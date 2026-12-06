@@ -1,0 +1,10 @@
+{
+  "local-smoke-55af0216": {
+    "host": "localhost",
+    "port": 5432,
+    "database": "careeros_smoke_55af0216",
+    "user": "careeros_smoke_role_55af0216",
+    "password": "vPF4kpBHnOhtt_KLxl4CXpYdDICXnAmj",
+    "dsn": "postgres://careeros_smoke_role_55af0216:vPF4kpBHnOhtt_KLxl4CXpYdDICXnAmj@localhost:5432/careeros_smoke_55af0216"
+  }
+}

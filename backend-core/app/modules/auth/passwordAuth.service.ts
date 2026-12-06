@@ -208,3 +208,88 @@ export async function rotateRefreshToken(rawRefreshToken: string){
         return { accessToken, refreshToken: nextRaw }
     });
 }
+
+
+export async function logoutTenantSession(
+  identityId: string,
+  sessionId: string,
+  meta: { ipAddress?: string; userAgent?: string } = {}
+) {
+  const now = new Date();
+  await platformDb.transaction().execute(async (tx) => {
+    await tx
+      .updateTable("auth_sessions")
+      .set({ status: "revoked", revoked_at: now })
+      .where("id", "=", sessionId)
+      .where("identity_id", "=", identityId)
+      .execute();
+
+    await tx
+      .updateTable("refresh_tokens")
+      .set({ revoked_at: now })
+      .where("session_id", "=", sessionId)
+      .where("revoked_at", "is", null)
+      .execute();
+
+    await tx
+      .insertInto("auth_audit_logs")
+      .values({
+        identity_id: identityId,
+        session_id: sessionId,
+        event_type: "logout",
+        event_status: "success",
+        ip_address: meta.ipAddress ?? null,
+        user_agent: meta.userAgent ?? null,
+        correlation_id: crypto.randomUUID(),
+        metadata: JSON.stringify({}),
+      })
+      .execute();
+  });
+
+  return { loggedOut: true };
+}
+
+export async function switchTenantSession(input: {
+  identityId: string;
+  sessionId: string;
+  targetCollegeId: string;
+  authMethod: string;
+}) {
+  const membership = await platformDb
+    .selectFrom("identity_tenants")
+    .select(["id", "college_id", "tenant_user_id", "status", "suspended_at"])
+    .where("identity_id", "=", input.identityId)
+    .where("college_id", "=", input.targetCollegeId)
+    .executeTakeFirst();
+
+  if (!membership || membership.status !== "active" || membership.suspended_at !== null) {
+    throw new Error("No active membership found for target college");
+  }
+
+  await platformDb
+    .updateTable("auth_sessions")
+    .set({ membership_id: membership.id, last_active_at: new Date() })
+    .where("id", "=", input.sessionId)
+    .where("identity_id", "=", input.identityId)
+    .execute();
+
+  const accessToken = jwt.sign(
+    {
+      sub: input.identityId,
+      sid: input.sessionId,
+      cid: membership.college_id,
+      tid: membership.tenant_user_id,
+      ctx: "tenant",
+      amr: input.authMethod,
+      mfa: true,
+    },
+    config.JWT_SECRET,
+    { expiresIn: "2h" }
+  );
+
+  return {
+    accessToken,
+    collegeId: membership.college_id,
+    tenantUserId: membership.tenant_user_id,
+  };
+}

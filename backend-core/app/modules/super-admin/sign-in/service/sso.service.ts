@@ -141,3 +141,30 @@ export async function updateSsoPolicy(
   if (!updated) throw new Error(`SSO policy '${policyId}' not found`);
   return updated;
 }
+
+export async function attachAllowedDomainToPolicy(
+  policyId: string,
+  domainId: string,
+  collegeId: string
+) {
+  return platformDb
+    .insertInto("college_sso_allowed_domains")
+    .values({ policy_id: policyId, domain_id: domainId, college_id: collegeId })
+    .returningAll()
+    .executeTakeFirstOrThrow();
+}
+
+export async function detachAllowedDomainFromPolicy(
+  policyId: string,
+  domainId: string
+) {
+  const deleted = await platformDb
+    .deleteFrom("college_sso_allowed_domains")
+    .where("policy_id", "=", policyId)
+    .where("domain_id", "=", domainId)
+    .returningAll()
+    .executeTakeFirst();
+
+  if (!deleted) throw new Error("Allowed domain mapping not found");
+  return deleted;
+}

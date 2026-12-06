@@ -5,21 +5,21 @@ import {
   studentUploadMiddleware,
 } from "./studentProvisioning.controller";
 import { requireTenantAuth } from "./tenantAuth.middleware";
+import { requireTenantRole } from "./tenantRbac.middleware";
 
 const router = Router();
+const requireTpoOrAdmin = [requireTenantAuth, requireTenantRole(["college_admin", "tpo"])];
 
-router.post("/", requireTenantAuth, createSingleStudentController);
+router.post("/", ...requireTpoOrAdmin, createSingleStudentController);
 router.post(
   "/bulk-upload",
-  requireTenantAuth,
+  ...requireTpoOrAdmin,
   studentUploadMiddleware.single("file"),
   bulkUploadStudentsController
 );
-
-// College-scoped routes (e.g. if called with explicit :collegeId)
 router.post(
   "/colleges/:collegeId/bulk-upload",
-  requireTenantAuth,
+  ...requireTpoOrAdmin,
   studentUploadMiddleware.single("file"),
   bulkUploadStudentsController
 );

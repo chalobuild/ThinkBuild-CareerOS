@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { config } from "../../../config/config";
 import { resolveTenantByDomain, resolveTenantsByEmailDirectory } from "./domainResolver.service";
-import { handleOidcCallback, startOidcLogin } from "./oidc.service";
+import { handleOidcCallback, selectTenantAfterOidc, startOidcLogin } from "./oidc.service";
 
 const OIDC_BINDING_COOKIE = "careeros_oidc_bind";
 
@@ -141,6 +141,32 @@ export async function oidcCallbackController(
       success: true,
       ...result,
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function selectTenantAfterOidcController(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { selectionToken, collegeId } = req.body ?? {};
+    if (!selectionToken || !collegeId) {
+      return res.status(400).json({
+        success: false,
+        error: "selectionToken and collegeId are required",
+      });
+    }
+
+    const result = await selectTenantAfterOidc({
+      selectionToken,
+      collegeId,
+      ipAddress: req.ip,
+      userAgent: req.get("user-agent") || undefined,
+    });
+    return res.status(200).json({ success: true, ...result });
   } catch (err) {
     next(err);
   }

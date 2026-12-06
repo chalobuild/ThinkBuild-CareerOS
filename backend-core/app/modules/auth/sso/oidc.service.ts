@@ -411,8 +411,22 @@ export async function handleOidcCallback(input: {
         );
       }
       if (matches.length > 1) {
+        const selectionToken = jwt.sign(
+          {
+            ctx: "tenant_selection",
+            email,
+            sub: subject,
+            iss: typeof payload.iss === "string" ? payload.iss : provider.issuer,
+            pid: provider.id,
+            amr: `oidc_${provider.provider_code}`,
+          },
+          config.JWT_SECRET,
+          { expiresIn: "5m" }
+        );
+
         return {
           requiresTenantSelection: true as const,
+          selectionToken,
           colleges: matches.map((m) => m.college),
         };
       }
@@ -720,6 +734,109 @@ export async function handleOidcCallback(input: {
     collegeId,
     identityId,
     tenantUserId: membership.tenant_user_id,
+    mfaRequired: policy.require_mfa,
+  };
+}
+
+export async function selectTenantAfterOidc(input: {
+  selectionToken: string;
+  collegeId: string;
+  ipAddress?: string;
+  userAgent?: string;
+}) {
+  const claims = jwt.verify(input.selectionToken, config.JWT_SECRET) as {
+    ctx: string;
+    email: string;
+    pid: string;
+    amr: string;
+  };
+
+  if (claims.ctx !== "tenant_selection") {
+    throw new Error("Invalid tenant selection token");
+  }
+
+  const emailHmac = computeEmailHmac(claims.email);
+
+  const row = await platformDb
+    .selectFrom("identity_identifiers as ii")
+    .innerJoin("identity_tenants as it", "it.identity_id", "ii.identity_id")
+    .select([
+      "ii.identity_id",
+      "it.id as membership_id",
+      "it.tenant_user_id",
+      "it.status",
+      "it.suspended_at",
+    ])
+    .where("ii.identifier_type", "=", "email")
+    .where("ii.lookup_hmac", "=", emailHmac)
+    .where("ii.revoked_at", "is", null)
+    .where("it.college_id", "=", input.collegeId)
+    .executeTakeFirst();
+
+  if (!row || row.status !== "active" || row.suspended_at !== null) {
+    throw new Error("Active membership not found for selected college");
+  }
+
+  const policy = await platformDb
+    .selectFrom("college_sso_policies")
+    .select(["require_mfa"])
+    .where("college_id", "=", input.collegeId)
+    .where("provider_id", "=", claims.pid)
+    .where("status", "=", "active")
+    .executeTakeFirst();
+
+  if (!policy) {
+    throw new Error("No active SSO policy for selected college");
+  }
+
+  const session = await platformDb
+    .insertInto("auth_sessions")
+    .values({
+      identity_id: row.identity_id,
+      membership_id: row.membership_id,
+      session_context: "tenant",
+      authentication_method: claims.amr,
+      mfa_verified: !policy.require_mfa,
+      ip_address: input.ipAddress ?? null,
+      user_agent: input.userAgent ?? null,
+      status: "active",
+      expires_at: new Date(Date.now() + 8 * 60 * 60 * 1000),
+    })
+    .returning(["id"])
+    .executeTakeFirstOrThrow();
+
+  const rawRefreshToken = crypto.randomBytes(48).toString("base64url");
+  await platformDb
+    .insertInto("refresh_tokens")
+    .values({
+      session_id: session.id,
+      token_family_id: crypto.randomUUID(),
+      token_hash: sha256(rawRefreshToken),
+      expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    })
+    .execute();
+
+  const accessToken = jwt.sign(
+    {
+      sub: row.identity_id,
+      sid: session.id,
+      cid: input.collegeId,
+      tid: row.tenant_user_id,
+      ctx: "tenant",
+      amr: claims.amr,
+      mfa: !policy.require_mfa,
+    },
+    config.JWT_SECRET,
+    { expiresIn: "2h" }
+  );
+
+  return {
+    accessToken,
+    refreshToken: rawRefreshToken,
+    sessionId: session.id,
+    collegeId: input.collegeId,
+    identityId: row.identity_id,
+    tenantUserId: row.tenant_user_id,
     mfaRequired: policy.require_mfa,
   };
 }
