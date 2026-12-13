@@ -1,6 +1,11 @@
 import { Request, Response, NextFunction } from "express";
 import type { SuperAdminRequest } from "./auth/superAdminAuth.middleware";
 import * as sa from "./superAdmin.service";
+import {
+  getTenantAiQuotaAndUsage,
+  updateTenantAiQuota,
+  updateTenantAiQuotaSchema,
+} from "../ai/tenantAiQuota.service";
 
 const handle =
   (fn: (req: SuperAdminRequest, res: Response) => Promise<unknown>) =>
@@ -168,3 +173,12 @@ export const createAiPricingCtrl = handle((req) => sa.createAiModelPricingVersio
 export const retireAiPricingCtrl = handle((req) =>
   sa.retireAiModelPricing(req.params.pricingId as string)
 );
+
+// ── Tenant AI Quota & Monitoring ──────────────────────────────────────────────
+export const getTenantAiQuotaCtrl = handle((req) =>
+  getTenantAiQuotaAndUsage(req.params.collegeId as string)
+);
+export const updateTenantAiQuotaCtrl = handle((req) => {
+  const parsed = updateTenantAiQuotaSchema.parse(req.body);
+  return updateTenantAiQuota(req.params.collegeId as string, parsed);
+});

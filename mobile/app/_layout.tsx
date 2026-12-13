@@ -22,6 +22,12 @@ export default function RootLayout() {
   const router = useRouter();
   const segments = useSegments();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const hasHydrated = useAuthStore((s) => s.hasHydrated);
+  const hydrateSession = useAuthStore((s) => s.hydrateSession);
+
+  useEffect(() => {
+    hydrateSession();
+  }, [hydrateSession]);
 
   const [fontsLoaded] = useFonts({
     Poppins_400Regular,
@@ -36,7 +42,7 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (!fontsLoaded) return;
+    if (!fontsLoaded || !hasHydrated) return;
     const firstSegment = segments[0];
     const isPublicRoute =
       !firstSegment ||
@@ -47,7 +53,7 @@ export default function RootLayout() {
     if (!isAuthenticated && !isPublicRoute) {
       router.replace('/auth');
     }
-  }, [fontsLoaded, isAuthenticated, segments, router]);
+  }, [fontsLoaded, hasHydrated, isAuthenticated, segments, router]);
 
   if (!fontsLoaded) {
     return (

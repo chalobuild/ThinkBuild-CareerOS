@@ -16,7 +16,7 @@ import (
 
 const (
 	defaultGeminiBaseURL = "https://generativelanguage.googleapis.com/v1beta"
-	defaultGeminiModel   = "gemini-3.6-flash"
+	defaultGeminiModel   = "gemini-3.5-flash-lite"
 )
 
 // GeminiClient calls the Google Gemini generateContent REST API.

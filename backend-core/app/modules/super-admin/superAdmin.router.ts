@@ -76,4 +76,8 @@ router.get("/ai-pricing", guard, p.listAiPricingCtrl);
 router.post("/ai-pricing", guard, p.createAiPricingCtrl);
 router.post("/ai-pricing/:pricingId/retire", guard, p.retireAiPricingCtrl);
 
+// Tenant AI Quota & Usage Monitoring
+router.get("/colleges/:collegeId/ai-quota", guard, p.getTenantAiQuotaCtrl);
+router.put("/colleges/:collegeId/ai-quota", guard, p.updateTenantAiQuotaCtrl);
+
 export default router;

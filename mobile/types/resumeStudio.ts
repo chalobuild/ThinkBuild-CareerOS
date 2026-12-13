@@ -42,11 +42,26 @@ export interface UnverifiedGapSuggestion {
 
 export type Suggestion = VerifiedImprovementSuggestion | UnverifiedGapSuggestion;
 
+export type SuggestedEditStatus = 'idle' | 'reviewing' | 'accepted' | 'rejected';
+
+export interface ChatSuggestedEdit {
+  id: string;
+  section: string;
+  title: string;
+  action: 'add' | 'replace' | 'remove';
+  originalText?: string;
+  proposedText: string;
+  reason?: string;
+  status: SuggestedEditStatus;
+  isIterating?: boolean;
+}
+
 export interface ChatMessage {
   id: string;
   role: MessageRole;
   text: string;
   suggestions?: Suggestion[];
+  suggestedEdits?: ChatSuggestedEdit[];
   timestamp: number;
 }
 
@@ -64,7 +79,7 @@ export type ChangeStatus = 'pending' | 'accepted' | 'rejected';
 
 export interface LiveEditorChange {
   id: string;
-  section: 'SKILLS' | 'PROJECTS';
+  section: string;
   atsGain: number;
   removedText?: string;
   addedText: string;
@@ -73,6 +88,8 @@ export interface LiveEditorChange {
 }
 
 export interface ResumeDocumentContent {
+  fileName?: string;
+  fullResumeText?: string;
   candidateName: string;
   contactLine: string;
   educationLabel: string;

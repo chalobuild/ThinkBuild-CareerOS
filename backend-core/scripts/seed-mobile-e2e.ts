@@ -653,10 +653,41 @@ async function main() {
     console.warn("Skipping alumni_profiles / connect (tables not migrated in tenant DB yet)");
   }
 
-  console.info("Seed complete!");
-  console.info(`  Login Email:    ${TARGET_EMAIL}`);
-  console.info(`  Login Password: ${TARGET_PASSWORD}`);
-  console.info(`  College ID:     ${college.id} (${college.college_code})`);
+  const [jobsList, alumniList, threadsList, skillsList] = await Promise.all([
+    (await hasTable(db, "job_descriptions"))
+      ? db.selectFrom("job_descriptions").select(["id", "title", "company_name", "source_type", "status"]).execute()
+      : Promise.resolve([]),
+    (await hasTable(db, "alumni_profiles"))
+      ? db
+          .selectFrom("alumni_profiles as ap")
+          .innerJoin("users as u", "u.id", "ap.user_id")
+          .select(["u.display_name", "u.institutional_email", "ap.current_company", "ap.current_role", "ap.graduation_year"])
+          .execute()
+      : Promise.resolve([]),
+    (await hasTable(db, "connection_threads"))
+      ? db.selectFrom("connection_threads").select(["id", "status"]).where("student_user_id", "=", studentUserId).execute()
+      : Promise.resolve([]),
+    (await hasTable(db, "student_skills"))
+      ? db
+          .selectFrom("student_skills as ss")
+          .innerJoin("skills as s", "s.id", "ss.skill_id")
+          .select(["s.name", "ss.verification_status"])
+          .where("ss.student_id", "=", studentProfile.id)
+          .execute()
+      : Promise.resolve([]),
+  ]);
+
+  console.info("\n=== Seeded Backend Data Summary ===");
+  console.info(`College:         ${college.name} (${college.college_code}) [id=${college.id}]`);
+  console.info(`Student Email:   ${TARGET_EMAIL}`);
+  console.info(`Password (all):  ${TARGET_PASSWORD}`);
+  console.info(`Student User ID: ${studentUserId}`);
+  console.info(`Student Prof ID: ${studentProfile.id}`);
+  console.info(`Skills (${skillsList.length}):   ${skillsList.map((s) => `${s.name}(${s.verification_status})`).join(", ")}`);
+  console.info(`Jobs (${jobsList.length}):     ${jobsList.map((j) => `${j.company_name} - ${j.title} [${j.id}]`).join(" | ")}`);
+  console.info(`Alumni (${alumniList.length}):   ${alumniList.map((a) => `${a.display_name} (${a.institutional_email}) - ${a.current_role} @ ${a.current_company}`).join(" | ")}`);
+  console.info(`Chat Threads:    ${threadsList.map((t) => `${t.id} (${t.status})`).join(", ") || "none"}`);
+  console.info("===================================\n");
 
   await platformDb.destroy();
   process.exit(0);

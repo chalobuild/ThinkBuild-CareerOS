@@ -11,7 +11,7 @@ interface StoredSession {
   tenantUserId: string;
 }
 
-function loadInitialSession(): StoredSession | null {
+function readStoredSession(): StoredSession | null {
   if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.localStorage) {
     return null;
   }
@@ -56,19 +56,37 @@ export interface AuthSessionState {
   identityId: string | null;
   tenantUserId: string | null;
   isAuthenticated: boolean;
+  hasHydrated: boolean;
+  hydrateSession: () => void;
   setSession: (payload: StoredSession) => void;
   clearSession: () => void;
 }
 
-const initial = loadInitialSession();
-
 export const useAuthStore = create<AuthSessionState>((set) => ({
-  accessToken: initial?.accessToken ?? null,
-  refreshToken: initial?.refreshToken ?? null,
-  collegeId: initial?.collegeId ?? null,
-  identityId: initial?.identityId ?? null,
-  tenantUserId: initial?.tenantUserId ?? null,
-  isAuthenticated: Boolean(initial?.accessToken),
+  accessToken: null,
+  refreshToken: null,
+  collegeId: null,
+  identityId: null,
+  tenantUserId: null,
+  isAuthenticated: false,
+  hasHydrated: Platform.OS !== 'web',
+
+  hydrateSession: () => {
+    const stored = readStoredSession();
+    if (stored) {
+      set({
+        accessToken: stored.accessToken,
+        refreshToken: stored.refreshToken,
+        collegeId: stored.collegeId,
+        identityId: stored.identityId,
+        tenantUserId: stored.tenantUserId,
+        isAuthenticated: true,
+        hasHydrated: true,
+      });
+    } else {
+      set({ hasHydrated: true });
+    }
+  },
 
   setSession: (payload) => {
     saveSession(payload);
@@ -79,6 +97,7 @@ export const useAuthStore = create<AuthSessionState>((set) => ({
       identityId: payload.identityId,
       tenantUserId: payload.tenantUserId,
       isAuthenticated: true,
+      hasHydrated: true,
     });
   },
 
@@ -91,6 +110,7 @@ export const useAuthStore = create<AuthSessionState>((set) => ({
       identityId: null,
       tenantUserId: null,
       isAuthenticated: false,
+      hasHydrated: true,
     });
   },
 }));

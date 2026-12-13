@@ -70,6 +70,25 @@ async function rawFetch<T>(
   return json as T;
 }
 
+async function rawMultipartFetch<T>(path: string, formData: FormData): Promise<T> {
+  const { accessToken } = useAuthStore.getState();
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+    body: formData,
+  });
+
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const errMsg =
+      typeof json?.error === 'string'
+        ? json.error
+        : json?.message || `Upload failed (${res.status})`;
+    throw new ApiError(errMsg, res.status);
+  }
+  return json as T;
+}
+
 export const authApi = {
   login: (body: { email: string; password: string; collegeId?: string }) =>
     rawFetch<{
@@ -236,5 +255,60 @@ export const mobileJobsApi = {
     rawFetch<{ success: boolean; data: any }>(`/mobile/jobs/${jobId}/apply`, {
       method: 'POST',
       body: JSON.stringify(body ?? {}),
+    }),
+};
+
+export const storageApi = {
+  upload: (formData: FormData) =>
+    rawMultipartFetch<{ success: boolean; data: any }>('/storage/upload', formData),
+};
+
+export const mobileResumeStudioApi = {
+  listSessions: () =>
+    rawFetch<{ success: boolean; data: any[] }>('/mobile/resume-studio/sessions'),
+  startNewChat: (sourceConversationId?: string) =>
+    rawFetch<{ success: boolean; data: any }>('/mobile/resume-studio/sessions', {
+      method: 'POST',
+      body: JSON.stringify(sourceConversationId ? { sourceConversationId } : {}),
+    }),
+  ingest: (formData: FormData) =>
+    rawMultipartFetch<{ success: boolean; data: any }>(
+      '/mobile/resume-studio/ingest',
+      formData
+    ),
+  analyze: (body: {
+    resumeUri?: string;
+    resumeText?: string;
+    jobDescription?: string;
+    query?: string;
+    includeAtsReview?: boolean;
+  }) =>
+    rawFetch<{ success: boolean; data: any }>('/mobile/resume-studio/analyze', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  chat: (body: {
+    conversationId: string;
+    message: string;
+    targetRole?: string;
+  }) =>
+    rawFetch<{ success: boolean; data: any }>('/mobile/resume-studio/chat', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  applyUpdate: (body: {
+    conversationId: string;
+    section: string;
+    removedText?: string;
+    addedText: string;
+  }) =>
+    rawFetch<{ success: boolean; data: any }>('/mobile/resume-studio/updates', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  saveDocument: (body: { conversationId: string; resumeText: string }) =>
+    rawFetch<{ success: boolean; data: any }>('/mobile/resume-studio/document', {
+      method: 'PUT',
+      body: JSON.stringify(body),
     }),
 };

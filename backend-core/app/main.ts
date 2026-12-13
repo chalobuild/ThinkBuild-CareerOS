@@ -15,6 +15,9 @@ import mobileConnectRouter from "./modules/mobile/connect/connect.router";
 import mobileApplicationsRouter from "./modules/mobile/applications/applications.router";
 import mobileProfileRouter from "./modules/mobile/profile/profile.router";
 import mobileJobsRouter from "./modules/mobile/jobs/jobs.router";
+import mobileResumeStudioRouter from "./modules/mobile/resumeStudio/resumeStudio.router";
+import storageRouter from "./modules/storage/storage.router";
+import aiRouter from "./modules/ai/ai.router";
 import { globalErrorHandler, notFoundHandler } from "./middleware/errorHandler.middleware";
 
 const app = express();
@@ -33,6 +36,9 @@ app.use("/mobile", mobileConnectRouter);
 app.use("/mobile", mobileApplicationsRouter);
 app.use("/mobile", mobileProfileRouter);
 app.use("/mobile", mobileJobsRouter);
+app.use("/mobile", mobileResumeStudioRouter);
+app.use("/storage", storageRouter);
+app.use("/ai", aiRouter);
 
 
 // Error Handler routers

@@ -60,4 +60,16 @@ export const config = {
   GOOGLE_REDIRECT_URI:
     process.env.GOOGLE_REDIRECT_URI ||
     `http://localhost:${Number(process.env.PORT || 3000)}/auth/sso/oidc/callback`,
+
+  AI_GATEWAY_URL: process.env.AI_GATEWAY_URL || "http://localhost:8080",
+  AI_GATEWAY_API_KEY: process.env.API_KEY || "",
+  AI_GATEWAY_TIMEOUT_MS: Number(process.env.AI_GATEWAY_TIMEOUT_MS || 90000),
+
+  LOCAL_UPLOAD_DIR:
+    process.env.LOCAL_UPLOAD_DIR || resolve(__dirname, "../../uploads"),
+  GCS_BUCKET: process.env.GCS_BUCKET || "",
+  GCS_ENDPOINT: process.env.GCS_ENDPOINT || "https://storage.googleapis.com",
+  GCS_REGION: process.env.GCS_REGION || "auto",
+  GCS_ACCESS_KEY_ID: process.env.GCS_ACCESS_KEY_ID || "",
+  GCS_SECRET_ACCESS_KEY: process.env.GCS_SECRET_ACCESS_KEY || "",
 };
