@@ -59,6 +59,10 @@ export default function RootLayout() {
       <Stack.Screen name="drive-apply" />
       <Stack.Screen name="jobs-filters" />
       <Stack.Screen name="jobs-share" />
+      <Stack.Screen name="connect-request" />
+      <Stack.Screen name="connect-chat" />
+      <Stack.Screen name="alumni-connect" />
+      <Stack.Screen name="off-campus-add" />
       <Stack.Screen name="index" />
     </Stack>
   );

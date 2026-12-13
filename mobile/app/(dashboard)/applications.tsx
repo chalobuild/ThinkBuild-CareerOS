@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import {
   Alert,
   ScrollView,
@@ -20,8 +21,10 @@ cssInterop(SafeAreaView, { className: 'style' });
 type FilterType = 'action' | 'stage' | 'company';
 
 export default function ApplicationsScreen() {
+  const router = useRouter();
   const [activeFilter, setActiveFilter] = useState<FilterType>('action');
   const applications = useApplicationStore((state) => state.applications);
+  const rewardPoints = useApplicationStore((state) => state.rewardPoints);
   const applicationSections = [
     {
       id: 'action' as const,
@@ -57,6 +60,8 @@ export default function ApplicationsScreen() {
           {/* Header */}
           <View className="-mx-4 -mt-3 mb-3">
             <AppHeader
+              rightPillLabel={`${rewardPoints} pts`}
+              onRightPillPress={() => router.push('/off-campus-add' as any)}
               onSearchPress={() => handleAction('Search', 'Search applications...')}
             />
           </View>
@@ -225,7 +230,7 @@ export default function ApplicationsScreen() {
         <TouchableOpacity
           activeOpacity={0.85}
           className="absolute right-4 bottom-4 bg-[#17153a] rounded-full px-4 py-2.5 shadow-lg flex-row items-center border border-slate-700/40"
-          onPress={() => handleAction('Off-Campus', 'Add new off-campus application')}
+          onPress={() => router.push('/off-campus-add' as any)}
         >
           <MaterialCommunityIcons name="plus" size={18} color="#ffffff" style={{ marginRight: 4 }} />
           <Text className="font-poppins-bold text-xs text-white">

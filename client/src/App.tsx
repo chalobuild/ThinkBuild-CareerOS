@@ -13,6 +13,7 @@ import StudentOpportunities from '@/dashboards/student/StudentOpportunities';
 import StudentProfile from '@/dashboards/student/StudentProfile';
 import SuperAdminDashboard from '@/dashboards/super-admin/SuperAdminDashboard';
 import { TpoAlumni, TpoCompanies, TpoHome, TpoOffCampus, TpoStudents } from '@/dashboards/tpo/TpoPages';
+import TpoFlaggedConnections from '@/dashboards/tpo/TpoFlaggedConnections';
 import { LoginPage, NotFoundPage, RegisterPage } from '@/pages/AuthPages';
 import { ApplicantsPage, OpportunityFormPage, OpportunityListPage } from '@/pages/OpportunityManagement';
 import { AnnouncementsPage, CommunityPage, DrivesPage, ResourcesPage, UpdatesPage } from '@/pages/SharedPages';
@@ -80,6 +81,7 @@ export default function App() {
           <Route path="/tpo/opportunities/:id" element={<LinkRedirect to="opportunities" />} />
           <Route path="/tpo/resources" element={<ResourcesPage manage />} />
           <Route path="/tpo/community" element={<CommunityPage />} />
+          <Route path="/tpo/flagged-connections" element={<TpoFlaggedConnections />} />
         </Route>
         <Route element={<Guard role="RECRUITER" />}>
           <Route path="/recruiter" element={<RecruiterHome />} />

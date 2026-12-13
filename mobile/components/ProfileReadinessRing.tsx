@@ -5,12 +5,18 @@ interface ProfileReadinessRingProps {
   percentage: number;
   size?: number;
   strokeWidth?: number;
+  trackColor?: string;
+  fillColor?: string;
+  textColor?: string;
 }
 
 export default function ProfileReadinessRing({
   percentage,
   size = 56,
   strokeWidth = 5,
+  trackColor = 'rgba(255,255,255,0.25)',
+  fillColor = '#ffffff',
+  textColor = '#ffffff',
 }: ProfileReadinessRingProps) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -25,7 +31,7 @@ export default function ProfileReadinessRing({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="rgba(255,255,255,0.25)"
+          stroke={trackColor}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -34,7 +40,7 @@ export default function ProfileReadinessRing({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke="#ffffff"
+          stroke={fillColor}
           strokeWidth={strokeWidth}
           fill="none"
           strokeLinecap="round"
@@ -44,7 +50,9 @@ export default function ProfileReadinessRing({
           origin={`${size / 2}, ${size / 2}`}
         />
       </Svg>
-      <Text className="font-poppins-bold text-sm text-white">{percentage}%</Text>
+      <Text className="font-poppins-bold text-sm" style={{ color: textColor }}>
+        {percentage}%
+      </Text>
     </View>
   );
 }

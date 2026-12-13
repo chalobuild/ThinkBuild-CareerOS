@@ -1,11 +1,16 @@
 import { create } from 'zustand';
-import type { Application } from '../types/application';
+import type { AddOffCampusInput, Application } from '../types/application';
 
 interface ApplicationState {
   applications: Application[];
+  rewardPoints: number;
+  offCampusCount: number;
+  addOffCampusApplication: (input: AddOffCampusInput) => number;
 }
 
-export const useApplicationStore = create<ApplicationState>(() => ({
+export const useApplicationStore = create<ApplicationState>((set) => ({
+  rewardPoints: 120,
+  offCampusCount: 1,
   applications: [
     {
       id: 'microsoft',
@@ -48,4 +53,33 @@ export const useApplicationStore = create<ApplicationState>(() => ({
       section: 'waiting',
     },
   ],
+  addOffCampusApplication: (input) => {
+    const earnedPoints = 50 + (input.hasProof ? 25 : 0);
+    const isOffer = input.submissionType === 'Offer Received';
+    const newApp: Application = {
+      id: `off-campus-${Date.now()}`,
+      companyName: input.companyName.trim(),
+      role: `${input.roleTitle.trim()} · ${input.roleType}`,
+      status: isOffer ? 'offer-received' : 'waiting',
+      section: isOffer ? 'action' : 'waiting',
+      isOffCampus: true,
+      rewardPoints: earnedPoints,
+      verificationStatus: 'Pending TPO',
+      detail: {
+        prefix: 'Off-campus · ',
+        emphasis: `+${earnedPoints} pts`,
+        suffix: input.compensation?.trim()
+          ? ` · ${input.compensation.trim()} · Pending TPO`
+          : ' · Pending TPO verification',
+      },
+    };
+
+    set((state) => ({
+      applications: [newApp, ...state.applications],
+      rewardPoints: state.rewardPoints + earnedPoints,
+      offCampusCount: state.offCampusCount + 1,
+    }));
+
+    return earnedPoints;
+  },
 }));

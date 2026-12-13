@@ -71,6 +71,7 @@ export const NAV_SECTIONS: Record<Role, NavGroup[]> = {
       section: 'Administration',
       items: [
         { to: '/tpo/community', label: 'Community Moderation', icon: MessagesSquare },
+        { to: '/tpo/flagged-connections', label: 'Flagged Connections', icon: ShieldCheck },
         { to: '/tpo/settings', label: 'Institution Settings', icon: Settings },
       ],
     },

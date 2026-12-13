@@ -13,23 +13,28 @@ export default function DashboardLayout() {
         headerShown: false,
         tabBarActiveTintColor: '#6d28d9',
         tabBarInactiveTintColor: '#64748b',
+        tabBarAllowFontScaling: false,
         tabBarStyle: {
           backgroundColor: '#ffffff',
-          borderTopColor: '#f1f5f9',
+          borderTopColor: '#e2e8f0',
           borderTopWidth: 1,
-          height: 60 + bottomInset,
+          height: 62 + bottomInset,
           paddingTop: 6,
           paddingBottom: bottomInset,
+          paddingHorizontal: 6,
         },
         tabBarLabelStyle: {
           fontFamily: 'Poppins_600SemiBold',
-          fontSize: 9.5,
-          lineHeight: 13,
+          fontSize: 8.5,
+          lineHeight: 11,
+          letterSpacing: -0.2,
+          marginTop: 2,
         },
         tabBarItemStyle: {
           justifyContent: 'center',
           alignItems: 'center',
           paddingVertical: 2,
+          paddingHorizontal: 2,
         },
       }}
     >
@@ -38,7 +43,7 @@ export default function DashboardLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="home-outline" size={22} color={color as string} />
+            <MaterialCommunityIcons name="home-outline" size={20} color={color as string} />
           ),
         }}
       />
@@ -47,7 +52,7 @@ export default function DashboardLayout() {
         options={{
           title: 'Jobs',
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="briefcase-outline" size={22} color={color as string} />
+            <MaterialCommunityIcons name="briefcase-outline" size={20} color={color as string} />
           ),
         }}
       />
@@ -56,7 +61,7 @@ export default function DashboardLayout() {
         options={{
           title: 'Applications',
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="file-document-outline" size={22} color={color as string} />
+            <MaterialCommunityIcons name="file-document-outline" size={20} color={color as string} />
           ),
         }}
       />
@@ -65,7 +70,7 @@ export default function DashboardLayout() {
         options={{
           title: 'Assessments',
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="code-braces" size={22} color={color as string} />
+            <MaterialCommunityIcons name="code-braces" size={20} color={color as string} />
           ),
         }}
       />
@@ -74,7 +79,7 @@ export default function DashboardLayout() {
         options={{
           title: 'Connect',
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="account-group-outline" size={22} color={color as string} />
+            <MaterialCommunityIcons name="account-group-outline" size={20} color={color as string} />
           ),
         }}
       />
@@ -83,7 +88,7 @@ export default function DashboardLayout() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="account-outline" size={22} color={color as string} />
+            <MaterialCommunityIcons name="account-outline" size={20} color={color as string} />
           ),
         }}
       />
