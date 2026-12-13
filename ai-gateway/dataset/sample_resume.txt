@@ -1,0 +1,17 @@
+Atharva Student
+atharva@example.edu | github.com/atharva | linkedin.com/in/atharva
+
+EDUCATION
+B.Tech in Computer Science, 2022 - 2026
+
+EXPERIENCE
+Software Engineering Intern, Acme Corp (May 2025 - Aug 2025)
+- Built REST APIs in Go serving 1,200 requests per minute with 99.9% uptime.
+- Reduced database query latency by 35% using Redis caching.
+
+PROJECTS
+CareerOS AI Gateway
+- Implemented an LLM gateway with structured JSON output and automated unit tests.
+
+SKILLS
+Go, Python, PostgreSQL, Redis, Docker, REST APIs

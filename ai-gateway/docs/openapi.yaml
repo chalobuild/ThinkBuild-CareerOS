@@ -1,0 +1,118 @@
+openapi: 3.1.0
+info:
+  title: CareerOS AI Gateway
+  version: "1.0"
+  description: Stateless AI Gateway, Context Engine, and Pluggable Resume Workflows.
+servers:
+  - url: http://localhost:8080
+security:
+  - ApiKeyAuth: []
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+paths:
+  /healthz:
+    get:
+      security: []
+      summary: Liveness probe
+      responses:
+        "200": { description: OK }
+  /readyz:
+    get:
+      security: []
+      summary: Readiness probe
+      responses:
+        "200": { description: Ready }
+        "503": { description: Shutting down }
+  /metrics:
+    get:
+      security: []
+      summary: Prometheus metrics
+      responses:
+        "200": { description: Prometheus text exposition }
+  /v1/capabilities:
+    get:
+      summary: Discover tenant capabilities, adapters, limits, and active config version
+      responses:
+        "200": { description: CapabilitiesResponse }
+  /v1/context/preview:
+    post:
+      summary: Dry-run context budgeting without calling an LLM
+      parameters:
+        - name: adapter
+          in: query
+          schema: { type: string, enum: [native-v1, openai-chat] }
+      responses:
+        "200": { description: ContextStats }
+        "422": { description: context_too_large }
+  /v1/chat/turn:
+    post:
+      summary: Execute a stateless multi-turn chat or workflow action
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema: { type: string }
+        - name: adapter
+          in: query
+          schema: { type: string, enum: [native-v1, openai-chat] }
+      responses:
+        "200": { description: ChatTurnResponse }
+        "413": { description: payload_too_large }
+        "422": { description: context_too_large }
+  /v1/chat/summarize:
+    post:
+      summary: Generate a signed structured summary from client-supplied messages
+      responses:
+        "200": { description: SummarizeResponse }
+  /v1/chat/extract:
+    post:
+      summary: Extract suggested session title and candidate facts
+      responses:
+        "200": { description: ExtractResponse }
+  /v1/artifacts/verify:
+    post:
+      summary: Verify an HMAC-signed gateway artifact
+      responses:
+        "200": { description: "{ valid: boolean }" }
+  /v1/generate:
+    post:
+      summary: Direct LLM generation (supports stream=true SSE)
+      responses:
+        "200": { description: JSON or text/event-stream }
+  /v1/workflows/{name}/runs:
+    post:
+      summary: Run resume-reviewer, resume-improver, or resume-agent (202 async or ?sync=true)
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, enum: [resume-reviewer, resume-improver, resume-agent] }
+        - name: sync
+          in: query
+          schema: { type: boolean }
+      responses:
+        "202": { description: Queued RunRecord }
+        "200": { description: Sync result }
+  /v1/runs/{id}:
+    get:
+      summary: Poll async run status and result
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: RunRecord }
+  /v1/runs/{id}/events:
+    get:
+      summary: Stream async run lifecycle events via SSE
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: text/event-stream }
