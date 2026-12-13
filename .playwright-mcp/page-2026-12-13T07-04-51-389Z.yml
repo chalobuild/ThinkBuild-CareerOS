@@ -1,0 +1,26 @@
+- generic [ref=e52]:
+  - generic [ref=e53]:
+    - generic [ref=e54]:
+      - button "Go back" [ref=e55] [cursor=pointer]:
+        - generic [ref=e56]: 󰅁
+      - generic [ref=e57]: CareerOS
+    - generic [ref=e60]: Login with Email
+    - generic [ref=e61]: Enter the details registered with your college.
+    - generic [ref=e62]:
+      - generic [ref=e63]:
+        - generic [ref=e64]: Email
+        - textbox "you@college.edu" [ref=e65]: atharvabholework@gmail.com
+      - generic [ref=e66]:
+        - generic [ref=e67]: Password
+        - generic [ref=e68]:
+          - textbox "Enter your password" [ref=e69]: CareerOS@2026
+          - generic [ref=e70] [cursor=pointer]: 󰛐
+      - generic [ref=e72]:
+        - generic [ref=e73]: College code
+        - textbox "e.g. SRMC-1024" [ref=e74]
+        - generic [ref=e75]: Don't know your code? Ask your TPO cell.
+      - generic [ref=e76] [cursor=pointer]: Forgot password?
+      - generic [active] [ref=e78] [cursor=pointer]: Login
+  - generic [ref=e81]:
+    - generic [ref=e82]: Prefer a faster way?
+    - generic [ref=e83] [cursor=pointer]: Use College SSO

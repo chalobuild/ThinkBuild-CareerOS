@@ -73,17 +73,18 @@ export interface ConnectState {
   alumniActiveChats: AlumniActiveChat[];
 
   // Actions
+  fetchMentors: () => Promise<void>;
   setActiveTab: (tab: ConnectTab) => void;
   selectMentor: (mentorId: string) => void;
   setSelectedHelpTopic: (topic: string) => void;
   setRequestNote: (note: string) => void;
   toggleShareOption: (key: 'nameDegree' | 'readinessSkills' | 'resume') => void;
-  submitConnectionRequest: () => void;
-  sendChatMessage: (text: string) => void;
-  respondToSessionOffer: (status: 'accepted' | 'reschedule_requested') => void;
-  setOpenToRequests: (open: boolean) => void;
+  submitConnectionRequest: () => Promise<void>;
+  sendChatMessage: (text: string) => Promise<void>;
+  respondToSessionOffer: (status: 'accepted' | 'reschedule_requested') => Promise<void>;
+  setOpenToRequests: (open: boolean) => Promise<void>;
   handleIncomingRequest: (
     requestId: string,
     action: 'accepted' | 'declined' | 'reported'
-  ) => void;
+  ) => Promise<void>;
 }

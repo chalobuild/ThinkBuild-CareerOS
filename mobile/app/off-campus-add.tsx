@@ -47,7 +47,7 @@ export default function OffCampusAddScreen() {
 
   const estimatedReward = 50 + (hasProof ? 25 : 0);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!companyName.trim()) {
       Alert.alert('Missing company', 'Please enter the company name.');
       return;
@@ -64,7 +64,7 @@ export default function OffCampusAddScreen() {
       return;
     }
 
-    const earned = addOffCampusApplication({
+    const earned = await addOffCampusApplication({
       companyName,
       roleTitle,
       roleType,

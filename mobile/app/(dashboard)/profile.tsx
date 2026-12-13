@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -25,6 +26,11 @@ export default function ProfileScreen() {
   const verification = useProfileStore((s) => s.verification);
   const focusSkill = useProfileStore((s) => s.focusSkill);
   const menuItems = useProfileStore((s) => s.menuItems);
+  const fetchProfile = useProfileStore((s) => s.fetchProfile);
+
+  useEffect(() => {
+    void fetchProfile();
+  }, [fetchProfile]);
 
   const handleAction = (title: string, msg: string) => {
     Alert.alert(title, msg);

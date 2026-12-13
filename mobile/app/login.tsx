@@ -14,6 +14,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { cssInterop } from 'nativewind';
+import { useAuthStore } from '../stores/authStore';
+import { ApiError, authApi } from '../utils/api';
 
 cssInterop(SafeAreaView, { className: 'style' });
 
@@ -36,17 +38,33 @@ export default function LoginScreen() {
     }, 120);
   };
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
       Alert.alert('Required Fields', 'Please enter your email and password.');
       return;
     }
 
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const uuidRegex =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const trimmedCollege = collegeCode.trim();
+      const session = await authApi.login({
+        email: email.trim(),
+        password,
+        ...(uuidRegex.test(trimmedCollege) ? { collegeId: trimmedCollege } : {}),
+      });
+      useAuthStore.getState().setSession(session);
+      router.replace('/(dashboard)/home');
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : 'Unable to reach server. Check EXPO_PUBLIC_API_URL.';
+      Alert.alert('Login Failed', msg);
+    } finally {
       setLoading(false);
-      router.replace('/(dashboard)/applications');
-    }, 500);
+    }
   };
 
   const handleForgotPassword = () => {
@@ -180,7 +198,7 @@ export default function LoginScreen() {
                   autoCorrect={false}
                 />
                 <Text className="mt-1.5 font-poppins text-[11.5px] leading-4 text-slate-500">
-                  Don't know your code? Ask your TPO cell.
+                  Don&apos;t know your code? Ask your TPO cell.
                 </Text>
               </View>
 

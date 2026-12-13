@@ -1,0 +1,153 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e47]:
+    - generic [ref=f1e54]:
+      - generic [ref=f1e55]:
+        - generic [ref=f1e56]: CareerOS
+        - generic [ref=f1e59]:
+          - generic [ref=f1e60] [cursor=pointer]: 󰍉
+          - generic [ref=f1e62] [cursor=pointer]: 󰂜
+          - generic [ref=f1e65] [cursor=pointer]: "-"
+      - generic [ref=f1e67]:
+        - generic [ref=f1e68]:
+          - generic [ref=f1e69]: Live batch
+          - generic [ref=f1e72]: Good morning,
+          - generic [ref=f1e73] [cursor=pointer]: ·
+          - generic [ref=f1e75]: Here is how your placement readiness is progressing today.
+        - generic [ref=f1e76]:
+          - generic [ref=f1e77]:
+            - generic [ref=f1e78] [cursor=pointer]:
+              - generic [ref=f1e79]: Readiness
+              - generic [ref=f1e80]:
+                - generic [ref=f1e81]: "--"
+                - generic [ref=f1e82]: 0% this week
+              - generic [ref=f1e85]: Placement index
+            - generic [ref=f1e86] [cursor=pointer]:
+              - generic [ref=f1e87]: Applications
+              - generic [ref=f1e88]:
+                - generic [ref=f1e89]: "0"
+                - generic [ref=f1e90]: Active
+              - generic [ref=f1e92]: 0 in final round
+          - generic [ref=f1e93]:
+            - generic [ref=f1e94] [cursor=pointer]:
+              - generic [ref=f1e95]: Interviews
+              - generic [ref=f1e96]:
+                - generic [ref=f1e97]: "0"
+                - generic [ref=f1e98]: Today
+              - generic [ref=f1e100]: No interviews scheduled
+            - generic [ref=f1e101] [cursor=pointer]:
+              - generic [ref=f1e102]: Offers
+              - generic [ref=f1e103]:
+                - generic [ref=f1e104]: "0"
+                - generic [ref=f1e105]: Confirmed
+              - generic [ref=f1e107]: No offers yet
+        - generic [ref=f1e108]:
+          - generic [ref=f1e109]: Verified by T&P
+          - generic [ref=f1e111]: Career Readiness Index
+          - generic [ref=f1e112]:
+            - generic [ref=f1e113]: 0%
+            - generic [ref=f1e118]:
+              - generic [ref=f1e119]: Calculating tier...
+              - generic [ref=f1e120]: Complete your profile and assessments to unlock ranking
+          - generic [ref=f1e121] [cursor=pointer]:
+            - generic [ref=f1e122]: View full analysis and skill gaps
+            - generic [ref=f1e123]: 󰁔
+        - generic [ref=f1e124]:
+          - generic [ref=f1e125] [cursor=pointer]: Explore 0 matched jobs
+          - generic [ref=f1e127] [cursor=pointer]: Ask TACIE
+        - generic [ref=f1e129]:
+          - generic [ref=f1e130]:
+            - generic [ref=f1e131]: 󰫢
+            - generic [ref=f1e133]:
+              - generic [ref=f1e134]: TACIE Career Copilot
+              - generic [ref=f1e135]: AI recommendation
+          - generic [ref=f1e136]: Based on the Microsoft SDE opening, practising system design (notification service) could lift your match from 82% to 94%.
+          - generic [ref=f1e137] [cursor=pointer]: Start a 15-minute mock interview
+          - generic [ref=f1e139] [cursor=pointer]: Review resume
+        - generic [ref=f1e141]:
+          - generic [ref=f1e142]: Next best actions
+          - generic [ref=f1e143]: Picked for you
+        - generic [ref=f1e144]:
+          - generic [ref=f1e145]:
+            - generic [ref=f1e146]:
+              - generic [ref=f1e147]: "1"
+              - generic [ref=f1e149]: +8% readiness
+            - generic [ref=f1e151]: Complete the Docker and Kubernetes assessment
+            - generic [ref=f1e152]: About 15 minutes · adaptive technical quiz
+            - generic [ref=f1e153]:
+              - generic [ref=f1e154] [cursor=pointer]: Start assessment
+              - generic [ref=f1e156] [cursor=pointer]: Remind me later
+          - generic [ref=f1e158]:
+            - generic [ref=f1e159]:
+              - generic [ref=f1e160]: "2"
+              - generic [ref=f1e162]: High priority
+            - generic [ref=f1e164]: Prepare for your Amazon interview
+            - generic [ref=f1e165]: Tomorrow, 11:00 AM · system architecture and tree traversal
+            - generic [ref=f1e166]:
+              - generic [ref=f1e167] [cursor=pointer]: Open prep deck
+              - generic [ref=f1e169] [cursor=pointer]: Meeting link
+          - generic [ref=f1e171]:
+            - generic [ref=f1e172]:
+              - generic [ref=f1e173]: "3"
+              - generic [ref=f1e175]: 92% match
+            - generic [ref=f1e177]: Apply to Microsoft Backend Engineer
+            - generic [ref=f1e178]: Matches 92% of your tech stack · SITRC drive closes in 2 days
+            - generic [ref=f1e179]:
+              - generic [ref=f1e180] [cursor=pointer]: 1-click apply
+              - generic [ref=f1e182]: Resume already tailored
+        - generic [ref=f1e183]:
+          - generic [ref=f1e184]: Upcoming drives and events
+          - generic [ref=f1e185] [cursor=pointer]: Calendar
+        - generic [ref=f1e187]:
+          - generic [ref=f1e188] [cursor=pointer]:
+            - generic [ref=f1e189]:
+              - generic [ref=f1e190]: Online proctored
+              - generic [ref=f1e192]: Sep 29
+            - generic [ref=f1e193]: Google technical assessment
+            - generic [ref=f1e194]: 4:00 – 6:00 PM · coding platform
+            - generic [ref=f1e195]:
+              - generic [ref=f1e196]: Seat registered · SITRC-402
+              - generic [ref=f1e197]: 󰁔
+          - generic [ref=f1e198] [cursor=pointer]:
+            - generic [ref=f1e199]:
+              - generic [ref=f1e200]: Campus placement
+              - generic [ref=f1e202]: Sep 30
+            - generic [ref=f1e203]: Microsoft SDE-1 pre-placement talk
+            - generic [ref=f1e204]: 10:30 AM – 12:00 PM · SITRC Auditorium
+            - generic [ref=f1e205]:
+              - generic [ref=f1e206]: RSVP confirmed · Main Hall
+              - generic [ref=f1e207]: 󰁔
+    - tablist [ref=f1e209]:
+      - tab "󰚡 󰚡 Home" [selected] [ref=f1e211] [cursor=pointer]:
+        - generic [ref=f1e212]:
+          - generic [ref=f1e213]: 󰚡
+          - generic [ref=f1e215]: 󰚡
+        - generic [ref=f1e217]: Home
+      - tab "󰠔 󰠔 Jobs" [ref=f1e219] [cursor=pointer]:
+        - generic [ref=f1e220]:
+          - generic [ref=f1e221]: 󰠔
+          - generic [ref=f1e223]: 󰠔
+        - generic [ref=f1e225]: Jobs
+      - tab "󰧮 󰧮 Applications" [ref=f1e227] [cursor=pointer]:
+        - generic [ref=f1e228]:
+          - generic [ref=f1e229]: 󰧮
+          - generic [ref=f1e231]: 󰧮
+        - generic [ref=f1e233]: Applications
+      - tab "󰅩 󰅩 Assessments" [ref=f1e235] [cursor=pointer]:
+        - generic [ref=f1e236]:
+          - generic [ref=f1e237]: 󰅩
+          - generic [ref=f1e239]: 󰅩
+        - generic [ref=f1e241]: Assessments
+      - tab "󰭘 󰭘 Connect" [ref=f1e243] [cursor=pointer]:
+        - generic [ref=f1e244]:
+          - generic [ref=f1e245]: 󰭘
+          - generic [ref=f1e247]: 󰭘
+        - generic [ref=f1e249]: Connect
+      - tab "󰀓 󰀓 Profile" [ref=f1e251] [cursor=pointer]:
+        - generic [ref=f1e252]:
+          - generic [ref=f1e253]: 󰀓
+          - generic [ref=f1e255]: 󰀓
+        - generic [ref=f1e257]: Profile
+  - 'button "! Invalid DOM property `transform-origin`." [ref=f1e259] [cursor=pointer]':
+    - generic [ref=f1e260]: "!"
+    - generic [ref=f1e262]: "Invalid DOM property `transform-origin`."
+    - button [ref=f1e263]

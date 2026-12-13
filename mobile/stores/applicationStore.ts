@@ -1,60 +1,60 @@
 import { create } from 'zustand';
+import { useAuthStore } from './authStore';
+import { mobileApplicationsApi } from '../utils/api';
 import type { AddOffCampusInput, Application } from '../types/application';
 
 interface ApplicationState {
   applications: Application[];
   rewardPoints: number;
   offCampusCount: number;
-  addOffCampusApplication: (input: AddOffCampusInput) => number;
+  fetchApplications: () => Promise<void>;
+  addOffCampusApplication: (input: AddOffCampusInput) => Promise<number>;
 }
 
 export const useApplicationStore = create<ApplicationState>((set) => ({
-  rewardPoints: 120,
-  offCampusCount: 1,
-  applications: [
-    {
-      id: 'microsoft',
-      companyName: 'Microsoft',
-      role: 'Cloud Solutions\nEngineer',
-      status: 'assessment-pending',
-      section: 'action',
-      detail: {
-        prefix: 'Complete by ',
-        emphasis: 'Oct 16',
-        suffix: ' · 60 min',
-      },
-      action: {
-        label: 'Login via PC to start assessment',
-        title: 'Assessment',
-        message: 'Starting Microsoft assessment...',
-      },
-    },
-    {
-      id: 'infosys',
-      companyName: 'Infosys',
-      role: 'Specialist Programme',
-      status: 'offer-received',
-      section: 'action',
-      detail: {
-        emphasis: '₹9.5 LPA',
-        suffix: ' · Upload acceptance proof',
-      },
-      action: {
-        label: 'View offer',
-        title: 'Offer',
-        message: 'Viewing Infosys offer letter...',
-      },
-    },
-    {
-      id: 'atlassian',
-      companyName: 'Atlassian',
-      role: 'Slot assignment pending',
-      status: 'waiting',
-      section: 'waiting',
-    },
-  ],
-  addOffCampusApplication: (input) => {
-    const earnedPoints = 50 + (input.hasProof ? 25 : 0);
+  rewardPoints: 0,
+  offCampusCount: 0,
+  applications: [],
+  fetchApplications: async () => {
+    if (!useAuthStore.getState().isAuthenticated) return;
+    try {
+      const res = await mobileApplicationsApi.getApplications();
+      const d = res?.data;
+      if (!d) return;
+      set((state) => ({
+        rewardPoints:
+          typeof d.rewardPoints === 'number' ? d.rewardPoints : state.rewardPoints,
+        offCampusCount:
+          typeof d.offCampusCount === 'number'
+            ? d.offCampusCount
+            : state.offCampusCount,
+      }));
+    } catch {
+      // Keep fallback data if backend or tenant tables are not yet seeded
+    }
+  },
+  addOffCampusApplication: async (input) => {
+    let earnedPoints = 50 + (input.hasProof ? 25 : 0);
+    if (useAuthStore.getState().isAuthenticated) {
+      try {
+        const res = await mobileApplicationsApi.submitOffCampus({
+          companyName: input.companyName.trim(),
+          roleTitle: input.roleTitle.trim(),
+          roleType: input.roleType,
+          submissionType: input.submissionType,
+          compensation: input.compensation?.trim() || undefined,
+          jobUrl: input.jobUrl.trim(),
+          hasProof: input.hasProof,
+          proofReference: input.proofReference?.trim() || undefined,
+        });
+        if (typeof res?.data?.earnedPoints === 'number') {
+          earnedPoints = res.data.earnedPoints;
+        }
+      } catch {
+        // Allow local optimistic update when backend is unreachable
+      }
+    }
+
     const isOffer = input.submissionType === 'Offer Received';
     const newApp: Application = {
       id: `off-campus-${Date.now()}`,

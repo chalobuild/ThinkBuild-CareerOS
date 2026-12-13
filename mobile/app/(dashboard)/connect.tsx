@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { cssInterop } from 'nativewind';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useConnectStore } from '../../stores/connectStore';
@@ -26,7 +26,12 @@ export default function ConnectScreen() {
     chatMessages,
     setActiveTab,
     selectMentor,
+    fetchMentors,
   } = useConnectStore();
+
+  useEffect(() => {
+    void fetchMentors();
+  }, [fetchMentors]);
 
   const filteredMentors = mentors.filter(
     (m) =>

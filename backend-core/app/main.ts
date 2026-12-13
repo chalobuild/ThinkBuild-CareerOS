@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import cookieParser from "cookie-parser";
 import { config } from "./config/config";
 import collegeDatabaseRouter from "./modules/collegeDatabase/collegeDatabase.router";
@@ -12,9 +13,12 @@ import invitationsRouter from "./modules/auth/invitations/invitations.router";
 import mobileHomeRouter from "./modules/mobile/home/home.router";
 import mobileConnectRouter from "./modules/mobile/connect/connect.router";
 import mobileApplicationsRouter from "./modules/mobile/applications/applications.router";
+import mobileProfileRouter from "./modules/mobile/profile/profile.router";
+import mobileJobsRouter from "./modules/mobile/jobs/jobs.router";
 import { globalErrorHandler, notFoundHandler } from "./middleware/errorHandler.middleware";
 
 const app = express();
+app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use("/auth", authRouter);
@@ -27,6 +31,8 @@ app.use("/invitations", invitationsRouter);
 app.use("/mobile", mobileHomeRouter);
 app.use("/mobile", mobileConnectRouter);
 app.use("/mobile", mobileApplicationsRouter);
+app.use("/mobile", mobileProfileRouter);
+app.use("/mobile", mobileJobsRouter);
 
 
 // Error Handler routers

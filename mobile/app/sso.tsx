@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useEffect, useState } from 'react';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as Linking from 'expo-linking';
 import {
   ActivityIndicator,
   Alert,
@@ -11,6 +12,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { cssInterop } from 'nativewind';
+import { useAuthStore } from '../stores/authStore';
+import { API_BASE_URL, ApiError, authApi } from '../utils/api';
 
 cssInterop(SafeAreaView, { className: 'style' });
 
@@ -51,12 +54,72 @@ export default function SSO() {
     }, 120);
   };
 
-  const handleGoogleSignIn = () => {
-    setLoading(true);
-    setTimeout(() => {
+  const handleCallbackUrl = async (url: string) => {
+    const parsed = Linking.parse(url);
+    const error = parsed.queryParams?.error;
+    const handoffCode = parsed.queryParams?.handoffCode;
+
+    if (typeof error === 'string') {
       setLoading(false);
-      router.replace('/(dashboard)/applications');
-    }, 500);
+      Alert.alert('SSO Failed', error);
+      return;
+    }
+
+    if (typeof handoffCode !== 'string' || !handoffCode) {
+      return;
+    }
+
+    try {
+      const res = await authApi.exchangeMobileSso(handoffCode);
+      if (res.accessToken && res.refreshToken && res.collegeId && res.identityId && res.tenantUserId) {
+        useAuthStore.getState().setSession({
+          accessToken: res.accessToken,
+          refreshToken: res.refreshToken,
+          collegeId: res.collegeId,
+          identityId: res.identityId,
+          tenantUserId: res.tenantUserId,
+        });
+        router.replace('/(dashboard)/home');
+        return;
+      }
+
+      if (res.requiresTenantSelection && res.selectionToken && res.tenants?.length) {
+        const selected = await authApi.selectTenant({
+          selectionToken: res.selectionToken,
+          collegeId: res.tenants[0].collegeId,
+        });
+        useAuthStore.getState().setSession(selected);
+        router.replace('/(dashboard)/home');
+        return;
+      }
+
+      Alert.alert('SSO Failed', 'Incomplete SSO session response.');
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Failed to complete SSO login.';
+      Alert.alert('SSO Failed', msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const sub = Linking.addEventListener('url', ({ url }) => {
+      void handleCallbackUrl(url);
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleGoogleSignIn = async () => {
+    setLoading(true);
+    try {
+      const redirectUri = Linking.createURL('sso-callback');
+      const startUrl = `${API_BASE_URL}/auth/sso/oidc/start?providerCode=google&clientType=mobile&redirectUri=${encodeURIComponent(redirectUri)}`;
+      await Linking.openURL(startUrl);
+    } catch {
+      setLoading(false);
+      Alert.alert('SSO Error', 'Could not open browser for Google SSO.');
+    }
   };
 
   const handleLoginWithEmail = () => {
@@ -151,7 +214,7 @@ export default function SSO() {
       <View className="mt-auto pb-6 items-center px-4">
         <View className="flex-row items-center justify-center">
           <Text className="font-poppins text-[13px] leading-[18px] text-slate-500">
-            Can't use SSO?{' '}
+            Can&apos;t use SSO?{' '}
           </Text>
           <TouchableOpacity
             activeOpacity={0.7}

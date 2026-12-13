@@ -114,43 +114,45 @@ export default function ConnectChatScreen() {
           </View>
 
           {/* ── Session Offered Card ── */}
-          <View className="bg-white border border-purple-200 rounded-2xl p-4 mt-4 max-w-[88%]">
-            <Text className="font-poppins-bold text-sm text-slate-900">
-              Session offered
-            </Text>
-            <Text className="font-poppins text-xs text-slate-600 mt-1">
-              {sessionOffer.dateTimeLabel}
-            </Text>
+          {sessionOffer.dateTimeLabel ? (
+            <View className="bg-white border border-purple-200 rounded-2xl p-4 mt-4 max-w-[88%]">
+              <Text className="font-poppins-bold text-sm text-slate-900">
+                Session offered
+              </Text>
+              <Text className="font-poppins text-xs text-slate-600 mt-1">
+                {sessionOffer.dateTimeLabel}
+              </Text>
 
-            {sessionOffer.status === 'pending' ? (
-              <View className="flex-row items-center gap-2.5 mt-3">
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={() => respondToSessionOffer('accepted')}
-                  className="bg-[#6d28d9] rounded-xl px-5 py-2.5"
-                >
-                  <Text className="font-poppins-semibold text-xs text-white">Accept</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={() => respondToSessionOffer('reschedule_requested')}
-                  className="bg-white border border-purple-200 rounded-xl px-4 py-2.5"
-                >
-                  <Text className="font-poppins-semibold text-xs text-[#6d28d9]">
-                    Suggest another time
+              {sessionOffer.status === 'pending' ? (
+                <View className="flex-row items-center gap-2.5 mt-3">
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => respondToSessionOffer('accepted')}
+                    className="bg-[#6d28d9] rounded-xl px-5 py-2.5"
+                  >
+                    <Text className="font-poppins-semibold text-xs text-white">Accept</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => respondToSessionOffer('reschedule_requested')}
+                    className="bg-white border border-purple-200 rounded-xl px-4 py-2.5"
+                  >
+                    <Text className="font-poppins-semibold text-xs text-[#6d28d9]">
+                      Suggest another time
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <View className="bg-emerald-50 rounded-xl px-3 py-2 mt-3 self-start">
+                  <Text className="font-poppins-semibold text-xs text-emerald-700">
+                    {sessionOffer.status === 'accepted'
+                      ? 'Session confirmed for Friday, 5:00 PM'
+                      : 'Reschedule suggestion sent'}
                   </Text>
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <View className="bg-emerald-50 rounded-xl px-3 py-2 mt-3 self-start">
-                <Text className="font-poppins-semibold text-xs text-emerald-700">
-                  {sessionOffer.status === 'accepted'
-                    ? 'Session confirmed for Friday, 5:00 PM'
-                    : 'Reschedule suggestion sent'}
-                </Text>
-              </View>
-            )}
-          </View>
+                </View>
+              )}
+            </View>
+          ) : null}
         </ScrollView>
 
         {/* ── Quick Replies + Composer ── */}

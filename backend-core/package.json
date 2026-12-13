@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "tsx watch app/main.ts",
     "db:migrate:platform": "tsx app/database/migrate.ts",
+    "db:migrate:tenants": "tsx app/database/migrateTenants.ts",
+    "db:seed:mobile": "tsx scripts/seed-mobile-e2e.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

@@ -1,8 +1,10 @@
+import { useEffect } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useOpportunitiesStore } from '../../stores/opportunitiesStore';
+import { SHOW_MOCK } from '../../utils/env';
 import AppHeader from '../../components/AppHeader';
 
 export default function JobsScreen() {
@@ -21,9 +23,14 @@ export default function JobsScreen() {
   const selectedSort = useOpportunitiesStore((s) => s.selectedSort);
   const onlyEligible = useOpportunitiesStore((s) => s.onlyEligible);
   const initDraftFilters = useOpportunitiesStore((s) => s.initDraftFilters);
+  const fetchJobs = useOpportunitiesStore((s) => s.fetchJobs);
+
+  useEffect(() => {
+    void fetchJobs();
+  }, [fetchJobs]);
 
   const savedCount =
-    (featured.isSaved ? 1 : 0) + curated.filter((c) => c.isSaved).length;
+    (SHOW_MOCK && featured.isSaved ? 1 : 0) + curated.filter((c) => c.isSaved).length;
 
   const sortLabel =
     sortOptions.find((s) => s.id === selectedSort)?.label ?? 'Match %';
@@ -31,6 +38,7 @@ export default function JobsScreen() {
   const query = searchQuery.trim().toLowerCase();
 
   const showFeatured =
+    SHOW_MOCK &&
     (activeCategory === 'All' ||
       activeCategory === 'Campus' ||
       activeCategory === 'Internships' ||

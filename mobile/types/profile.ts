@@ -44,4 +44,5 @@ export interface ProfileState {
   verification: ProfileVerification;
   focusSkill: FocusSkill;
   menuItems: ProfileMenuItem[];
+  fetchProfile: () => Promise<void>;
 }

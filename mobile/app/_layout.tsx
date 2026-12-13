@@ -1,5 +1,7 @@
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
+import { useEffect } from 'react';
 import '../global.css';
+import { useAuthStore } from '../stores/authStore';
 import {
   useFonts,
   Poppins_400Regular,
@@ -17,6 +19,10 @@ import {
 import { ActivityIndicator, View } from 'react-native';
 
 export default function RootLayout() {
+  const router = useRouter();
+  const segments = useSegments();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
   const [fontsLoaded] = useFonts({
     Poppins_400Regular,
     Poppins_500Medium,
@@ -28,6 +34,20 @@ export default function RootLayout() {
     Lexend_600SemiBold,
     Lexend_700Bold,
   });
+
+  useEffect(() => {
+    if (!fontsLoaded) return;
+    const firstSegment = segments[0];
+    const isPublicRoute =
+      !firstSegment ||
+      firstSegment === 'auth' ||
+      firstSegment === 'login' ||
+      firstSegment === 'sso';
+
+    if (!isAuthenticated && !isPublicRoute) {
+      router.replace('/auth');
+    }
+  }, [fontsLoaded, isAuthenticated, segments, router]);
 
   if (!fontsLoaded) {
     return (

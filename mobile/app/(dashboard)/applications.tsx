@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -25,6 +25,11 @@ export default function ApplicationsScreen() {
   const [activeFilter, setActiveFilter] = useState<FilterType>('action');
   const applications = useApplicationStore((state) => state.applications);
   const rewardPoints = useApplicationStore((state) => state.rewardPoints);
+  const fetchApplications = useApplicationStore((state) => state.fetchApplications);
+
+  useEffect(() => {
+    void fetchApplications();
+  }, [fetchApplications]);
   const applicationSections = [
     {
       id: 'action' as const,

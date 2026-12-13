@@ -71,4 +71,5 @@ export interface HomeState {
   };
   nextBestActions: NextBestActionItem[];
   upcomingEvents: UpcomingEventItem[];
+  fetchHome: () => Promise<void>;
 }

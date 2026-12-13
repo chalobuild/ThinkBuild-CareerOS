@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { cssInterop } from 'nativewind';
+import { useEffect } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AppHeader from '../../components/AppHeader';
@@ -82,7 +83,12 @@ export default function HomeScreen() {
     tacieCopilot,
     nextBestActions,
     upcomingEvents,
+    fetchHome,
   } = useHomeStore();
+
+  useEffect(() => {
+    void fetchHome();
+  }, [fetchHome]);
 
   const navigateOrAlert = (route?: string, fallbackTitle = 'Action', fallbackMsg = '') => {
     if (route) {
@@ -383,53 +389,57 @@ export default function HomeScreen() {
           </View>
 
           {/* ── Upcoming drives and events ── */}
-          <View className="flex-row items-center justify-between mb-3">
-            <Text className="font-poppins-bold text-[17px] text-slate-900">
-              Upcoming drives and events
-            </Text>
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={() => router.push('/(dashboard)/applications' as any)}
-            >
-              <Text className="font-poppins-medium text-xs text-[#6d28d9]">
-                Calendar
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <View className="gap-3">
-            {upcomingEvents.map((event) => (
-              <TouchableOpacity
-                key={event.id}
-                activeOpacity={0.85}
-                onPress={() =>
-                  navigateOrAlert(event.route, event.title, event.footerLinkLabel)
-                }
-                className="bg-white rounded-2xl border border-slate-100 p-4"
-              >
-                <View className="flex-row items-center justify-between">
-                  <StatusBadge text={event.badgeText} tone={event.badgeTone} />
-                  <Text className="font-poppins-medium text-xs text-slate-500">
-                    {event.dateLabel}
-                  </Text>
-                </View>
-
-                <Text className="font-poppins-bold text-sm text-slate-900 mt-2.5">
-                  {event.title}
+          {upcomingEvents.length > 0 ? (
+            <>
+              <View className="flex-row items-center justify-between mb-3">
+                <Text className="font-poppins-bold text-[17px] text-slate-900">
+                  Upcoming drives and events
                 </Text>
-                <Text className="font-poppins text-xs text-slate-500 mt-0.5">
-                  {event.subtitle}
-                </Text>
-
-                <View className="flex-row items-center justify-between pt-3 mt-3 border-t border-slate-100">
-                  <Text className="font-poppins-semibold text-xs text-[#6d28d9]">
-                    {event.footerLinkLabel}
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => router.push('/(dashboard)/applications' as any)}
+                >
+                  <Text className="font-poppins-medium text-xs text-[#6d28d9]">
+                    Calendar
                   </Text>
-                  <MaterialCommunityIcons name="arrow-right" size={16} color="#6d28d9" />
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
+                </TouchableOpacity>
+              </View>
+
+              <View className="gap-3">
+                {upcomingEvents.map((event) => (
+                  <TouchableOpacity
+                    key={event.id}
+                    activeOpacity={0.85}
+                    onPress={() =>
+                      navigateOrAlert(event.route, event.title, event.footerLinkLabel)
+                    }
+                    className="bg-white rounded-2xl border border-slate-100 p-4"
+                  >
+                    <View className="flex-row items-center justify-between">
+                      <StatusBadge text={event.badgeText} tone={event.badgeTone} />
+                      <Text className="font-poppins-medium text-xs text-slate-500">
+                        {event.dateLabel}
+                      </Text>
+                    </View>
+
+                    <Text className="font-poppins-bold text-sm text-slate-900 mt-2.5">
+                      {event.title}
+                    </Text>
+                    <Text className="font-poppins text-xs text-slate-500 mt-0.5">
+                      {event.subtitle}
+                    </Text>
+
+                    <View className="flex-row items-center justify-between pt-3 mt-3 border-t border-slate-100">
+                      <Text className="font-poppins-semibold text-xs text-[#6d28d9]">
+                        {event.footerLinkLabel}
+                      </Text>
+                      <MaterialCommunityIcons name="arrow-right" size={16} color="#6d28d9" />
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
+          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>

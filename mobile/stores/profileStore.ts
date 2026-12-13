@@ -1,27 +1,29 @@
 import { create } from 'zustand';
+import { useAuthStore } from './authStore';
+import { mobileProfileApi } from '../utils/api';
 import type { ProfileState } from '../types/profile';
 
-export const useProfileStore = create<ProfileState>(() => ({
+export const useProfileStore = create<ProfileState>((set) => ({
   user: {
-    name: 'Atharva Bhole',
-    initials: 'AB',
-    degree: 'B.E. Computer Engineering',
-    college: 'SITRC',
-    graduationYear: 2026,
-    tierLabel: 'Elite Tier',
-    tierPercentile: 'Top 8%',
+    name: '',
+    initials: '--',
+    degree: '',
+    college: '',
+    graduationYear: new Date().getFullYear(),
+    tierLabel: 'Placement Tier',
+    tierPercentile: 'Syncing...',
   },
 
   readiness: {
-    percentage: 88,
+    percentage: 0,
     nextStepLabel: 'Next step: add your GitHub portfolio link',
     nextStepAction: 'Add',
   },
 
   stats: [
-    { value: '8.94', label: 'CGPA / 10' },
+    { value: '--', label: 'CGPA / 10' },
     { value: '0', label: 'Live backlogs' },
-    { value: '5', label: 'Verified skills' },
+    { value: '0', label: 'Verified skills' },
   ],
 
   verification: {
@@ -55,4 +57,50 @@ export const useProfileStore = create<ProfileState>(() => ({
       subtitle: 'Verified · Analyze with TACIE',
     },
   ],
+
+  fetchProfile: async () => {
+    if (!useAuthStore.getState().isAuthenticated) return;
+    try {
+      const res = await mobileProfileApi.getProfile();
+      const d = res?.data;
+      if (!d?.user) return;
+      set((state) => ({
+        user: {
+          ...state.user,
+          name: d.user.name ?? state.user.name,
+          initials: d.user.initials ?? state.user.initials,
+          degree: d.user.degree ?? state.user.degree,
+          college: d.user.college ?? state.user.college,
+          graduationYear: d.user.graduationYear ?? state.user.graduationYear,
+        },
+        readiness: {
+          ...state.readiness,
+          percentage:
+            typeof d.readinessPercentage === 'number'
+              ? d.readinessPercentage
+              : state.readiness.percentage,
+        },
+        stats: [
+          {
+            value: d.latestAcademic?.metricValue
+              ? String(d.latestAcademic.metricValue)
+              : state.stats[0].value,
+            label: d.latestAcademic?.maxValue
+              ? `${d.latestAcademic.metricName} / ${d.latestAcademic.maxValue}`
+              : state.stats[0].label,
+          },
+          state.stats[1],
+          {
+            value:
+              typeof d.verifiedSkillsCount === 'number'
+                ? String(d.verifiedSkillsCount)
+                : state.stats[2].value,
+            label: state.stats[2].label,
+          },
+        ],
+      }));
+    } catch {
+      // Keep fallback data if backend or tenant tables are not yet seeded
+    }
+  },
 }));
