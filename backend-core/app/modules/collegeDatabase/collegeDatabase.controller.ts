@@ -1,6 +1,6 @@
 import {Request, Response, NextFunction} from "express";
 import { platformDb } from "../../config/database";
-import { createPlatformServices } from "../../database/platform/platform.services";
+import { createPlatformServices } from "../platform/platform.services";
 import { createProvisionCollegeDbService, NoAvailableClusterError, ProvisionConflictError } from "./provisionCollegeDb.service";
 import { ZodError } from "zod";
 

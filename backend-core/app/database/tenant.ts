@@ -838,6 +838,94 @@ export interface AiBackgroundJobsTable {
   completed_at: NullableTimestamp;
 }
 
+// Alumni Profiles Tables
+
+export interface AlumniProfileTable{
+  id: Generated<string>;
+  created_at: GeneratedTimestamp;
+  updated_at: GeneratedTimestamp;
+  user_id: string;
+  degree: string | null;
+  graduation_year: number;
+  current_company: string | null;
+  current_role: string | null;
+  open_to_requests: Generated<boolean>;
+  monthly_request_limit: Generated<number>;
+  typical_reply_days: Generated<number>;
+  mentorship_topics: GeneratedJsonColumn;
+  verification_status: Generated<string>;
+  chat_access_status: Generated<string>;
+  status: Generated<string>;
+  deleted_at: NullableTimestamp;
+}
+
+export interface ConnectionRequestsTable{ 
+  id: Generated<string>;
+  created_at: GeneratedTimestamp;
+  updated_at: GeneratedTimestamp;
+  student_user_id: string;
+  alumni_user_id: string;
+  help_topic: string;
+  note: string;
+  share_name_degree: Generated<boolean>;
+  share_readiness_skills: Generated<boolean>;
+  share_resume: Generated<boolean>;
+  resume_version_id: string | null;
+  status: Generated<string>;
+  responded_at: NullableTimestamp;
+}
+
+
+export interface ConnectionThreadsTable{
+  id: Generated<string>;
+  created_at: GeneratedTimestamp;
+  updated_at: GeneratedTimestamp;
+  request_id: string;
+  student_user_id: string;
+  alumni_user_id: string;
+  status: Generated<string>;
+  last_message_at: NullableTimestamp;
+}
+
+export interface ConnectionMessageTable {
+  id: Generated<string>;
+  created_at: GeneratedTimestamp;
+  thread_id: string;
+  sender_user_id: string;
+  body: string;
+  is_auto_flagged: Generated<boolean>;
+}
+
+export interface MentorshipSessionsTable {
+  id: Generated<string>;
+  created_at: GeneratedTimestamp;
+  updated_at: GeneratedTimestamp;
+  thread_id: string;
+  offered_by_user_id: string;
+  scheduled_at: Timestamp;
+  duration_minutes: Generated<number>;
+  meeting_mode: Generated<string>;
+  meeting_url: string | null;
+  status: Generated<string>;
+}
+
+export interface ConnectionFlagsTable {
+  id: Generated<string>;
+  created_at: GeneratedTimestamp;
+  updated_at: GeneratedTimestamp;
+  thread_id: string;
+  flagged_message_id: string;
+  source: string;
+  reason: string;
+  severity: string;
+  status: Generated<string>;
+  resolution_action: string | null;
+  resolution_note: string | null;
+  resolved_by_identity_id: string | null;
+  resolved_at: NullableTimestamp;
+}
+
+
 export interface TenantOutboxTable {
   id: Generated<string>;
   created_at: GeneratedTimestamp;
@@ -922,4 +1010,12 @@ export interface TenantDatabase {
   ai_data_access_logs: AiDataAccessLogsTable;
   ai_background_jobs: AiBackgroundJobsTable;
   tenant_outbox: TenantOutboxTable;
+
+  // Alumni Profiles tables
+  alumni_profiles: AlumniProfileTable;
+  connection_requests: ConnectionRequestsTable;
+  connection_threads: ConnectionThreadsTable;
+  connection_messages: ConnectionMessageTable;
+  mentorship_sessions: MentorshipSessionsTable;
+  connection_flags: ConnectionFlagsTable;
 }

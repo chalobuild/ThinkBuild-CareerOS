@@ -9,6 +9,9 @@ import { platformDb } from "./config/database";
 import authRouter from "./modules/auth/auth.router";
 import superAdminRouter from "./modules/super-admin/superAdmin.router";
 import invitationsRouter from "./modules/auth/invitations/invitations.router";
+import mobileHomeRouter from "./modules/mobile/home/home.router";
+import mobileConnectRouter from "./modules/mobile/connect/connect.router";
+import mobileApplicationsRouter from "./modules/mobile/applications/applications.router";
 import { globalErrorHandler, notFoundHandler } from "./middleware/errorHandler.middleware";
 
 const app = express();
@@ -20,11 +23,10 @@ app.use("/students", studentProvisioningRouter);
 app.use("/tenants", collegeDatabaseRouter);
 app.use("/super-admin", superAdminRouter);
 app.use("/super-admin/sign-in", superAdminSignInRouter);
-app.use("/tenants", collegeDatabaseRouter);
-app.use("/auth/sso", authSsoRouter);
-app.use("/students", studentProvisioningRouter);
-app.use("/super-admin/sign-in", superAdminSignInRouter);
 app.use("/invitations", invitationsRouter);
+app.use("/mobile", mobileHomeRouter);
+app.use("/mobile", mobileConnectRouter);
+app.use("/mobile", mobileApplicationsRouter);
 
 
 // Error Handler routers

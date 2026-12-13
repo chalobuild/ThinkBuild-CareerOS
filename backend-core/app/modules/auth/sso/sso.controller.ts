@@ -1,9 +1,49 @@
+import crypto from "node:crypto";
 import { Request, Response, NextFunction } from "express";
 import { config } from "../../../config/config";
 import { resolveTenantByDomain, resolveTenantsByEmailDirectory } from "./domainResolver.service";
 import { handleOidcCallback, selectTenantAfterOidc, startOidcLogin } from "./oidc.service";
 
 const OIDC_BINDING_COOKIE = "careeros_oidc_bind";
+const OIDC_MOBILE_REDIRECT_COOKIE = "careeros_oidc_mobile_redirect";
+
+interface MobileHandoffEntry {
+  result: Awaited<ReturnType<typeof handleOidcCallback>>;
+  expiresAt: number;
+}
+
+const mobileHandoffStore = new Map<string, MobileHandoffEntry>();
+
+function isAllowedMobileRedirectUri(uri: string): boolean {
+  return (
+    uri.startsWith("careeros://") ||
+    uri.startsWith("exp://") ||
+    uri.startsWith("http://localhost:") ||
+    uri.startsWith("http://127.0.0.1:")
+  );
+}
+
+function createMobileHandoffCode(
+  result: Awaited<ReturnType<typeof handleOidcCallback>>
+): string {
+  const now = Date.now();
+  for (const [key, entry] of mobileHandoffStore.entries()) {
+    if (entry.expiresAt <= now) {
+      mobileHandoffStore.delete(key);
+    }
+  }
+  const code = crypto.randomBytes(32).toString("base64url");
+  mobileHandoffStore.set(code, {
+    result,
+    expiresAt: now + 2 * 60 * 1000,
+  });
+  return code;
+}
+
+function appendQueryParam(baseUrl: string, key: string, value: string): string {
+  const sep = baseUrl.includes("?") ? "&" : "?";
+  return `${baseUrl}${sep}${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+}
 
 export async function discoverTenantByDomainController(
   req: Request,
@@ -78,6 +118,25 @@ export async function startOidcController(
         "google",
     });
 
+    const redirectUri = req.query.redirectUri as string | undefined;
+    const isMobile = req.query.clientType === "mobile" || Boolean(redirectUri);
+
+    if (isMobile) {
+      if (!redirectUri || !isAllowedMobileRedirectUri(redirectUri)) {
+        return res.status(400).json({
+          success: false,
+          error: "Valid mobile redirectUri is required",
+        });
+      }
+      res.cookie(OIDC_MOBILE_REDIRECT_COOKIE, redirectUri, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: config.NODE_ENV === "production",
+        maxAge: 10 * 60 * 1000,
+        path: "/auth/sso",
+      });
+    }
+
     res.cookie(OIDC_BINDING_COOKIE, browserBindingToken, {
       httpOnly: true,
       sameSite: "lax",
@@ -104,6 +163,10 @@ export async function oidcCallbackController(
   res: Response,
   next: NextFunction
 ) {
+  const mobileRedirectUri = req.cookies?.[OIDC_MOBILE_REDIRECT_COOKIE] as
+    | string
+    | undefined;
+
   try {
     const code = req.query.code as string | undefined;
     const state = req.query.state as string | undefined;
@@ -113,6 +176,10 @@ export async function oidcCallbackController(
       | undefined;
 
     if (oidcError) {
+      if (mobileRedirectUri && isAllowedMobileRedirectUri(mobileRedirectUri)) {
+        res.clearCookie(OIDC_MOBILE_REDIRECT_COOKIE, { path: "/auth/sso" });
+        return res.redirect(appendQueryParam(mobileRedirectUri, "error", oidcError));
+      }
       return res.status(400).json({
         success: false,
         error: oidcError,
@@ -121,13 +188,21 @@ export async function oidcCallbackController(
     }
 
     if (!code || !state || !browserBindingToken) {
+      const missingErr = "Missing code, state, or browser binding cookie";
+      if (mobileRedirectUri && isAllowedMobileRedirectUri(mobileRedirectUri)) {
+        res.clearCookie(OIDC_MOBILE_REDIRECT_COOKIE, { path: "/auth/sso" });
+        return res.redirect(appendQueryParam(mobileRedirectUri, "error", missingErr));
+      }
       return res.status(400).json({
         success: false,
-        error: "Missing code, state, or browser binding cookie",
+        error: missingErr,
       });
     }
 
     res.clearCookie(OIDC_BINDING_COOKIE, { path: "/auth/sso" });
+    if (mobileRedirectUri) {
+      res.clearCookie(OIDC_MOBILE_REDIRECT_COOKIE, { path: "/auth/sso" });
+    }
 
     const result = await handleOidcCallback({
       code,
@@ -137,13 +212,53 @@ export async function oidcCallbackController(
       userAgent: req.get("user-agent") || undefined,
     });
 
+    if (mobileRedirectUri && isAllowedMobileRedirectUri(mobileRedirectUri)) {
+      const handoffCode = createMobileHandoffCode(result);
+      return res.redirect(
+        appendQueryParam(mobileRedirectUri, "handoffCode", handoffCode)
+      );
+    }
+
     return res.status(200).json({
       success: true,
       ...result,
     });
   } catch (err) {
+    if (mobileRedirectUri && isAllowedMobileRedirectUri(mobileRedirectUri)) {
+      res.clearCookie(OIDC_MOBILE_REDIRECT_COOKIE, { path: "/auth/sso" });
+      const msg = err instanceof Error ? err.message : "SSO login failed";
+      return res.redirect(appendQueryParam(mobileRedirectUri, "error", msg));
+    }
     next(err);
   }
+}
+
+export async function exchangeMobileSsoController(
+  req: Request,
+  res: Response
+) {
+  const handoffCode = req.body?.handoffCode as string | undefined;
+  if (!handoffCode) {
+    return res.status(400).json({
+      success: false,
+      error: "handoffCode is required",
+    });
+  }
+
+  const entry = mobileHandoffStore.get(handoffCode);
+  mobileHandoffStore.delete(handoffCode);
+
+  if (!entry || entry.expiresAt <= Date.now()) {
+    return res.status(401).json({
+      success: false,
+      error: "Invalid or expired SSO handoff code",
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    ...entry.result,
+  });
 }
 
 export async function selectTenantAfterOidcController(
