@@ -2,6 +2,10 @@ import { Response , NextFunction } from "express";
 
 import { enrollMfa, getSuperAdminMe, loginSuperAdmin, logoutSuperAdmin, verifyMfaAndUpgradeSession } from "./superAdmin.service";
 import { getPlatformOverview } from "./superAdmin.service";
+import {
+  clearSuperAdminAuthCookie,
+  setSuperAdminAuthCookie,
+} from "../../middleware/security.middleware";
 import type { SuperAdminRequest } from "./auth/superAdminAuth.middleware";
 
 export async function superAdminLoginController(req: SuperAdminRequest, res: Response, next: NextFunction){
@@ -11,6 +15,7 @@ export async function superAdminLoginController(req: SuperAdminRequest, res: Res
             userAgent: req.get('user-agent') || "undefined",
         });
 
+        setSuperAdminAuthCookie(res, result.token);
         return res.status(200).json({
             success: true,
             ...result
@@ -42,6 +47,7 @@ export async function superAdminVerifyMfaController(req: SuperAdminRequest, res:
             userAgent: req.get("user-agent") || undefined
         });
 
+        setSuperAdminAuthCookie(res, result.token);
         return res.status(200).json({
             success: true,
             ...result
@@ -58,7 +64,12 @@ export async function superAdminMeController(
 ) {
   try {
     const operator = await getSuperAdminMe(req.superAdmin!.identityId);
-    return res.status(200).json({ success: true, operator });
+    return res.status(200).json({
+      success: true,
+      operator,
+      mfaVerified: req.superAdmin!.mfaVerified,
+      sessionId: req.superAdmin!.sessionId,
+    });
   } catch (err) {
     next(err);
   }
@@ -79,6 +90,7 @@ export async function superAdminLogoutController(
         userAgent: req.get("user-agent") || undefined,
       }
     );
+    clearSuperAdminAuthCookie(res);
     return res.status(200).json({ success: true, ...result });
   } catch (err) {
     next(err);

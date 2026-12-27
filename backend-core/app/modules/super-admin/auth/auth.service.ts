@@ -60,7 +60,15 @@ function verifyTotp(base32Secret: string, code: string, window = 1): boolean {
         ((hmac[pos + 2] & 0xff) << 8) |
         (hmac[pos + 3] & 0xff)) %
       1_000_000;
-    if (String(otp).padStart(6, "0") === code.trim()) return true;
+    const expected = Buffer.from(String(otp).padStart(6, "0"), "utf8");
+    const provided = Buffer.from(code.trim().padStart(6, "0"), "utf8");
+    if (
+      code.trim().length === 6 &&
+      expected.length === provided.length &&
+      crypto.timingSafeEqual(expected, provided)
+    ) {
+      return true;
+    }
   }
   return false;
 }
@@ -429,7 +437,9 @@ export async function verifyMfaAndUpgradeSession(
 }
 
 export async function verifyPlatformSession(token: string, requireMfa = true) {
-  const claims = jwt.verify(token, JWT_SECRET) as PlatformTokenClaims;
+  const claims = jwt.verify(token, JWT_SECRET, {
+    algorithms: ["HS256"],
+  }) as PlatformTokenClaims;
   if (claims.ctx !== "platform") {
     throw new Error("Invalid session context");
   }

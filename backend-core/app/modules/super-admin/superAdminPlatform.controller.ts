@@ -150,8 +150,9 @@ export const exportAuditLogsCsvCtrl = async (
       eventType: req.query.eventType as string | undefined,
       correlationId: req.query.correlationId as string | undefined,
     });
-    res.setHeader("Content-Type", "text/csv");
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader("Content-Disposition", "attachment; filename=auth-audit-logs.csv");
+    res.setHeader("X-Content-Type-Options", "nosniff");
     return res.status(200).send(csv);
   } catch (err) {
     next(err);

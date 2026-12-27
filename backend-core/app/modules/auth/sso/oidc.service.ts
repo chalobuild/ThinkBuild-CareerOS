@@ -10,6 +10,7 @@ import {
 } from "../../../config/database";
 import { extractDomain, resolveTenantByDomain, resolveTenantsByEmailDirectory } from "./domainResolver.service";
 import { computeEmailHmac, normalizeEmail } from "../../../utils/computeHmac.helper";
+import { assertSafeOutboundUrl } from "../../../utils/assertSafeOutboundUrl.helper";
 
 interface OidcDiscoveryDoc {
   issuer: string;
@@ -73,9 +74,13 @@ async function getOidcDiscovery(issuer: string): Promise<OidcDiscoveryDoc> {
     return cached.doc;
   }
 
-  const res = await fetch(
-    `${normalizedIssuer}/.well-known/openid-configuration`
-  );
+  const discoveryUrl = `${normalizedIssuer}/.well-known/openid-configuration`;
+  await assertSafeOutboundUrl(discoveryUrl);
+
+  const res = await fetch(discoveryUrl, {
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+  });
   if (!res.ok) {
     throw new Error(
       `Failed to fetch OIDC discovery for '${normalizedIssuer}' (${res.status})`
@@ -86,6 +91,11 @@ async function getOidcDiscovery(issuer: string): Promise<OidcDiscoveryDoc> {
   if (!doc.authorization_endpoint || !doc.token_endpoint || !doc.jwks_uri) {
     throw new Error(`Invalid OIDC discovery document for '${normalizedIssuer}'`);
   }
+
+  await Promise.all([
+    assertSafeOutboundUrl(doc.token_endpoint),
+    assertSafeOutboundUrl(doc.jwks_uri),
+  ]);
 
   discoveryCache.set(normalizedIssuer, {
     doc,
@@ -338,8 +348,11 @@ export async function handleOidcCallback(input: {
   );
   const codeVerifier = decryptSecret(attempt.pkce_verifier_secret_ref);
 
+  await assertSafeOutboundUrl(discovery.token_endpoint);
   const tokenRes = await fetch(discovery.token_endpoint, {
     method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "authorization_code",
@@ -364,6 +377,7 @@ export async function handleOidcCallback(input: {
     throw new Error("OIDC token response did not include an id_token");
   }
 
+  await assertSafeOutboundUrl(discovery.jwks_uri);
   const jwks = createRemoteJWKSet(new URL(discovery.jwks_uri));
   const acceptedIssuers =
     provider.provider_code === "google"
@@ -744,7 +758,9 @@ export async function selectTenantAfterOidc(input: {
   ipAddress?: string;
   userAgent?: string;
 }) {
-  const claims = jwt.verify(input.selectionToken, config.JWT_SECRET) as {
+  const claims = jwt.verify(input.selectionToken, config.JWT_SECRET, {
+    algorithms: ["HS256"],
+  }) as {
     ctx: string;
     email: string;
     pid: string;

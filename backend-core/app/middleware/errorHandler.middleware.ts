@@ -12,14 +12,17 @@ export function notFoundHandler(req: Request, res: Response) {
 
 export function globalErrorHandler(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ) {
+  const requestId = (req as Request & { requestId?: string }).requestId;
+
   if (err instanceof ZodError) {
     return res.status(422).json({
       success: false,
       error: "Validation failed",
+      requestId,
       details: err.issues.map((issue) => ({
         path: issue.path.join("."),
         message: issue.message,
@@ -31,22 +34,27 @@ export function globalErrorHandler(
     return res.status(400).json({
       success: false,
       error: `File upload error: ${err.message}`,
+      requestId,
     });
   }
 
-  const statusCode =
-    typeof err === "object" &&
-    err !== null &&
-    "statusCode" in err &&
-    typeof (err as { statusCode: unknown }).statusCode === "number"
+  const isCorsError =
+    err instanceof Error && err.message === "Origin not allowed by CORS policy";
+
+  const statusCode = isCorsError
+    ? 403
+    : typeof err === "object" &&
+        err !== null &&
+        "statusCode" in err &&
+        typeof (err as { statusCode: unknown }).statusCode === "number"
       ? (err as { statusCode: number }).statusCode
-      : 400;
+      : 500;
 
   const message =
     err instanceof Error ? err.message : "Internal server error";
 
   if (config.NODE_ENV !== "test") {
-    console.error("[ErrorHandler]", err);
+    console.error(`[ErrorHandler][${requestId ?? "no-id"}]`, err);
   }
 
   return res.status(statusCode).json({
@@ -55,5 +63,6 @@ export function globalErrorHandler(
       config.NODE_ENV === "production" && statusCode >= 500
         ? "Internal server error"
         : message,
+    requestId,
   });
 }

@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { config } from "../../config/config";
 import { platformDb } from "../../config/database";
+import { TENANT_ACCESS_COOKIE } from "../../middleware/security.middleware";
 
 export interface TenantAuthRequest extends Request {
     auth?: {
@@ -16,15 +17,19 @@ export interface TenantAuthRequest extends Request {
 export async function requireTenantAuth(req: TenantAuthRequest, res: Response, next: NextFunction){
     try{
         const header = req.headers.authorization;
-        const token = header?.startsWith("Bearer ") ? header.slice(7).trim() : null;
+        const bearerToken = header?.startsWith("Bearer ") ? header.slice(7).trim() : null;
+        const cookieToken = req.cookies?.[TENANT_ACCESS_COOKIE] as string | undefined;
+        const token = bearerToken || cookieToken || null;
         if(!token){
             return res.status(401).json({
                 success: false,
-                error: "Missing Bearer token"
+                error: "Authentication required"
             });
         }
 
-        const claims = jwt.verify(token, config.JWT_SECRET) as {
+        const claims = jwt.verify(token, config.JWT_SECRET, {
+            algorithms: ["HS256"],
+        }) as {
             sub: string;
             sid: string;
             cid: string;

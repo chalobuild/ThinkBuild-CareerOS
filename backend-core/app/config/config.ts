@@ -35,15 +35,44 @@ if(APP_ENV === 'local'){
 
 
 
+const jwtSecret = process.env.JWT_SECRET || "";
+const hmacSecret = process.env.IDENTITY_HMAC_SECRET || "";
+
+if (APP_ENV !== "local") {
+    if (!jwtSecret || jwtSecret === "change-me-2026" || jwtSecret.length < 32) {
+        throw new Error("FATAL: JWT_SECRET must be set to a strong secret (>= 32 chars) in non-local environments");
+    }
+    if (!hmacSecret || hmacSecret === "change-me-2026" || hmacSecret.length < 32) {
+        throw new Error("FATAL: IDENTITY_HMAC_SECRET must be set to a strong secret (>= 32 chars) in non-local environments");
+    }
+}
+
+const allowedOriginsRaw = process.env.ALLOWED_ORIGINS || "";
+const defaultLocalOrigins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+];
+const allowedOrigins = allowedOriginsRaw
+    ? allowedOriginsRaw.split(",").map((o) => o.trim()).filter(Boolean)
+    : APP_ENV === "local"
+      ? defaultLocalOrigins
+      : [];
+
 export const config = {
   APP_ENV,
   NODE_ENV,
   PORT: Number(process.env.PORT || 3000),
   PLATFORM_DATABASE_URL: platformDatabaseUrl,
   LOCAL_PG_ADMIN_URL: localPgAdminUrl,
-  JWT_SECRET: process.env.JWT_SECRET || "change-me-2026",
-  HMAC_SECRET: process.env.IDENTITY_HMAC_SECRET || "change-me-2026",
-  BCRYPT_ROUNDS:12,
+  JWT_SECRET: jwtSecret || "change-me-2026",
+  HMAC_SECRET: hmacSecret || "change-me-2026",
+  ALLOWED_ORIGINS: allowedOrigins,
+  COOKIE_SECURE: APP_ENV !== "local" || NODE_ENV === "production",
+  BCRYPT_ROUNDS: 12,
   LOCAL_SECRETS_FILE:
     process.env.LOCAL_SECRETS_FILE ||
     resolve(__dirname, "../../.secrets/tenants.local.json"),

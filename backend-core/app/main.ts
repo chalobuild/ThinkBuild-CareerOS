@@ -19,11 +19,33 @@ import mobileResumeStudioRouter from "./modules/mobile/resumeStudio/resumeStudio
 import storageRouter from "./modules/storage/storage.router";
 import aiRouter from "./modules/ai/ai.router";
 import { globalErrorHandler, notFoundHandler } from "./middleware/errorHandler.middleware";
+import {
+    apiRateLimiter,
+    authRateLimiter,
+    corsOptions,
+    csrfProtection,
+    requestIdMiddleware,
+    securityHeaders,
+} from "./middleware/security.middleware";
 
 const app = express();
-app.use(cors({ origin: true, credentials: true }));
-app.use(express.json());
+app.disable("x-powered-by");
+if (config.COOKIE_SECURE) {
+    app.set("trust proxy", 1);
+}
+app.use(requestIdMiddleware);
+app.use(securityHeaders);
+app.use(cors(corsOptions));
+app.use(express.json({ limit: "256kb" }));
 app.use(cookieParser());
+app.use(apiRateLimiter);
+app.use(csrfProtection);
+app.use("/auth/login", authRateLimiter);
+app.use("/auth/refresh", authRateLimiter);
+app.use("/auth/mfa", authRateLimiter);
+app.use("/super-admin/auth/login", authRateLimiter);
+app.use("/super-admin/auth/mfa", authRateLimiter);
+app.use("/invitations/accept", authRateLimiter);
 app.use("/auth", authRouter);
 app.use("/auth/sso", authSsoRouter);
 app.use("/students", studentProvisioningRouter);

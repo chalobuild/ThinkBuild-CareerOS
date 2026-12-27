@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { Request, Response, NextFunction } from "express";
 import { config } from "../../../config/config";
+import { setTenantAuthCookies } from "../../../middleware/security.middleware";
 import { resolveTenantByDomain, resolveTenantsByEmailDirectory } from "./domainResolver.service";
 import { handleOidcCallback, selectTenantAfterOidc, startOidcLogin } from "./oidc.service";
 
@@ -219,6 +220,10 @@ export async function oidcCallbackController(
       );
     }
 
+    if (!("requiresTenantSelection" in result && result.requiresTenantSelection)) {
+      setTenantAuthCookies(res, result.accessToken, result.refreshToken);
+    }
+
     return res.status(200).json({
       success: true,
       ...result,
@@ -281,6 +286,7 @@ export async function selectTenantAfterOidcController(
       ipAddress: req.ip,
       userAgent: req.get("user-agent") || undefined,
     });
+    setTenantAuthCookies(res, result.accessToken, result.refreshToken);
     return res.status(200).json({ success: true, ...result });
   } catch (err) {
     next(err);

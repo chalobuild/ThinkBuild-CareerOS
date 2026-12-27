@@ -5,6 +5,11 @@ import {
   rotateRefreshToken,
   switchTenantSession,
 } from "./passwordAuth.service";
+import {
+  clearTenantAuthCookies,
+  setTenantAuthCookies,
+  TENANT_REFRESH_COOKIE,
+} from "../../middleware/security.middleware";
 import type { TenantAuthRequest } from "./tenantAuth.middleware";
 
 export async function loginController(
@@ -17,6 +22,7 @@ export async function loginController(
       ipAddress: req.ip,
       userAgent: req.get("user-agent") || undefined,
     });
+    setTenantAuthCookies(res, result.accessToken, result.refreshToken);
     return res.status(200).json({ success: true, ...result });
   } catch (err) {
     next(err);
@@ -29,7 +35,9 @@ export async function refreshTokenController(
   next: NextFunction
 ) {
   try {
-    const refreshToken = req.body?.refreshToken as string | undefined;
+    const refreshToken =
+      (req.body?.refreshToken as string | undefined) ||
+      (req.cookies?.[TENANT_REFRESH_COOKIE] as string | undefined);
     if (!refreshToken) {
       return res.status(400).json({
         success: false,
@@ -38,6 +46,7 @@ export async function refreshTokenController(
     }
 
     const result = await rotateRefreshToken(refreshToken);
+    setTenantAuthCookies(res, result.accessToken, result.refreshToken);
     return res.status(200).json({ success: true, ...result });
   } catch (err) {
     next(err);
@@ -58,6 +67,7 @@ export async function logoutController(
         userAgent: req.get("user-agent") || undefined,
       }
     );
+    clearTenantAuthCookies(res);
     return res.status(200).json({ success: true, ...result });
   } catch (err) {
     next(err);
@@ -94,6 +104,7 @@ export async function switchTenantController(
       targetCollegeId: collegeId,
       authMethod: req.auth!.authMethod,
     });
+    setTenantAuthCookies(res, result.accessToken);
     return res.status(200).json({ success: true, ...result });
   } catch (err) {
     next(err);
